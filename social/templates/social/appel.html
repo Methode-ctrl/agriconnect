@@ -1,0 +1,153 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}📞 Appel {{ type_appel }} avec {{ destinataire.prenom }}{% endblock %}
+
+{% block content %}
+<style>
+  .appel-container {
+    max-width: 600px;
+    margin: 50px auto;
+    text-align: center;
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  
+  .appel-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 0 auto 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4em;
+    color: white;
+    font-weight: bold;
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  
+  .appel-info h2 {
+    margin: 20px 0 10px;
+    color: #2d3748;
+  }
+  
+  .appel-status {
+    color: #718096;
+    font-size: 1.1em;
+    margin-bottom: 40px;
+  }
+  
+  .appel-controls {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+  }
+  
+  .btn-appel {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 1.8em;
+    transition: transform 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .btn-appel:hover {
+    transform: scale(1.1);
+  }
+  
+  .btn-raccrocher {
+    background: #e53e3e;
+    color: white;
+  }
+  
+  .btn-mute {
+    background: #4299e1;
+    color: white;
+  }
+  
+  .btn-camera {
+    background: #48bb78;
+    color: white;
+  }
+</style>
+
+<div class="appel-container">
+  <div class="appel-avatar">
+    {{ destinataire.prenom|first|upper }}{{ destinataire.nom|first|upper }}
+  </div>
+  
+  <div class="appel-info">
+    <h2>{{ destinataire.prenom }} {{ destinataire.nom }}</h2>
+    <p class="appel-status">
+      {% if type_appel == 'audio' %}
+        📞 Appel audio en cours...
+      {% else %}
+        📹 Appel vidéo en cours...
+      {% endif %}
+    </p>
+    <p style="color: #a0aec0; font-size: 0.9em;">
+      Durée: <span id="duree">00:00</span>
+    </p>
+  </div>
+  
+  <div class="appel-controls">
+    <button class="btn-appel btn-mute" title="Couper le micro" onclick="toggleMute()">
+      🎤
+    </button>
+    
+    {% if type_appel == 'video' %}
+    <button class="btn-appel btn-camera" title="Couper la caméra" onclick="toggleCamera()">
+      📹
+    </button>
+    {% endif %}
+    
+    <form method="post" action="{% url 'terminer_appel' appel.id %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn-appel btn-raccrocher" title="Raccrocher">
+        📵
+      </button>
+    </form>
+  </div>
+  
+  <p style="margin-top: 30px; color: #a0aec0; font-size: 0.85em;">
+    💡 Fonctionnalité de démonstration - WebRTC à implémenter
+  </p>
+</div>
+
+<script>
+let secondes = 0;
+let minutesEl, secondesEl;
+
+function updateDuree() {
+  secondes++;
+  const mins = Math.floor(secondes / 60);
+  const secs = secondes % 60;
+  document.getElementById('duree').textContent = 
+    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+setInterval(updateDuree, 1000);
+
+function toggleMute() {
+  alert('Fonctionnalité à implémenter avec WebRTC');
+}
+
+function toggleCamera() {
+  alert('Fonctionnalité à implémenter avec WebRTC');
+}
+</script>
+{% endblock %}

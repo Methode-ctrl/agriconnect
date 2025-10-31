@@ -1,0 +1,33 @@
+{% extends "users/dashboard_base.html" %}
+
+{% block title %}Tableau de bord Coopérative | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_cooperative' %}">🏠 Accueil</a>
+<a href="#">👥 Membres</a>
+<a href="#">📦 Gestion de production</a>
+<a href="#">💬 Communication interne</a>
+<a href="#">📈 Statistiques</a>
+{% endblock %}
+
+{% block content %}
+<h1>Bienvenue dans la coopérative {{ cooperative.nom }} 👋</h1>
+
+<div class="card">
+  <h3>🏢 Informations générales</h3>
+  <p><strong>Nom :</strong> {{ cooperative.nom }}</p>
+  <p><strong>Description :</strong> {{ cooperative.description }}</p>
+  <p><strong>Nombre de membres :</strong> {{ cooperative.membres.count }}</p>
+</div>
+
+<div class="card">
+  <h3>👥 Membres récents</h3>
+  <ul>
+    {% for membre in cooperative.membres.all|slice:":5" %}
+      <li>{{ membre.prenom }} {{ membre.nom }} — {{ membre.role }}</li>
+    {% empty %}
+      <li>Aucun membre enregistré.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

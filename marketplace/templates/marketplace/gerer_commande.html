@@ -1,0 +1,61 @@
+{% extends "users/dashboard_base.html" %}
+{% block title %}Gérer la commande | AgriConnect{% endblock %}
+
+{% block content %}
+<h1>⚙️ Gérer la commande #{{ commande.id }}</h1>
+
+<div class="card" style="margin-bottom:20px; padding:20px;">
+  <h3>Détails de la commande</h3>
+  <p><strong>Produit :</strong> {{ commande.offre.produit.nom }}</p>
+  <p><strong>Acheteur :</strong> {{ commande.acheteur.prenom }} {{ commande.acheteur.nom }}</p>
+  <p><strong>Contact :</strong> {{ commande.acheteur.telephone }} | {{ commande.acheteur.email }}</p>
+  <p><strong>Quantité :</strong> {{ commande.quantite }} kg</p>
+  <p><strong>Prix total :</strong> {{ commande.prix_total }} BIF</p>
+  <p><strong>Statut actuel :</strong> <strong>{{ commande.get_statut_display }}</strong></p>
+  <p><strong>Adresse de livraison :</strong> {{ commande.adresse_livraison }}</p>
+  {% if commande.notes %}
+  <p><strong>Notes :</strong> {{ commande.notes }}</p>
+  {% endif %}
+</div>
+
+<div class="card" style="padding:20px;">
+  <h3>Actions disponibles</h3>
+  <form method="post" style="display:flex; flex-direction:column; gap:10px;">
+    {% csrf_token %}
+    
+    {% if commande.statut == 'en_attente' %}
+    <button type="submit" name="action" value="confirmer" class="btn" style="background:#28a745; color:white; padding:12px;">
+      ✅ Confirmer la commande
+    </button>
+    <button type="submit" name="action" value="annuler" class="btn" style="background:#dc3545; color:white; padding:12px;">
+      ❌ Annuler la commande
+    </button>
+    {% endif %}
+    
+    {% if commande.statut == 'confirmee' %}
+    <button type="submit" name="action" value="preparer" class="btn" style="background:#007bff; color:white; padding:12px;">
+      📦 Mettre en préparation
+    </button>
+    <button type="submit" name="action" value="annuler" class="btn" style="background:#dc3545; color:white; padding:12px;">
+      ❌ Annuler la commande
+    </button>
+    {% endif %}
+    
+    {% if commande.statut == 'en_preparation' %}
+    <button type="submit" name="action" value="expedier" class="btn" style="background:#17a2b8; color:white; padding:12px;">
+      🚚 Expédier la commande
+    </button>
+    {% endif %}
+    
+    {% if commande.statut == 'en_livraison' %}
+    <button type="submit" name="action" value="livrer" class="btn" style="background:#28a745; color:white; padding:12px;">
+      ✅ Marquer comme livrée
+    </button>
+    {% endif %}
+    
+    <a href="{% url 'commandes_recues' %}" class="btn" style="background:#6c757d; color:white; padding:12px; text-align:center; text-decoration:none;">
+      ◀ Retour aux commandes
+    </a>
+  </form>
+</div>
+{% endblock %}

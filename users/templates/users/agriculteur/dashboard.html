@@ -1,0 +1,63 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Tableau de bord Agriculteur | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Accueil</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Gestion des cultures</a>
+<a href="{% url 'mes_produits' %}">📦 Mes produits</a>
+<a href="{% url 'marche_public' %}">🌍 Voir le marché</a>
+<a href="{% url 'actualites_agriculteur' %}">📰 Actualités agricoles</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<h1>Bienvenue, {{ user.prenom }} 👋</h1>
+
+<div class="card">
+  <h3>🚀 Accès Rapide</h3>
+  <div style="display:flex; flex-wrap:wrap; gap:15px;">
+    <a href="{% url 'gestion_cultures' %}" class="btn-action">🌱 Gérer mes cultures</a>
+    <a href="{% url 'mes_produits' %}" class="btn-action">📦 Mes produits</a>
+    <a href="{% url 'marche_public' %}" class="btn-action">🌍 Voir le marché</a>
+    <a href="{% url 'actualites_agriculteur' %}" class="btn-action">📰 Actualités agricoles</a>
+  </div>
+</div>
+
+
+<div class="card">
+  <h3>🌾 Vos Informations</h3>
+  <ul>
+    <li><strong>Nom :</strong> {{ user.nom }}</li>
+    <li><strong>Email :</strong> {{ user.email }}</li>
+    <li><strong>Téléphone :</strong> {{ user.telephone }}</li>
+    <li><strong>Localisation :</strong> {{ user.localisation }}</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>📊 Détails Agricoles</h3>
+  <p><strong>Nombre de cultures :</strong> {{ agriculteur.cultures_list.count }}</p>
+  <p><strong>Superficie totale :</strong> {{ agriculteur.superficie }} ha</p>
+  <p><strong>Production annuelle :</strong> {{ agriculteur.production_annuelle }} tonnes</p>
+</div>
+
+
+<style>
+  .btn-action {
+    text-decoration: none;
+    color: white;
+    background: #2e7d32;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  .btn-action:hover {
+    background: #4caf50;
+  }
+</style>
+{% endblock %}

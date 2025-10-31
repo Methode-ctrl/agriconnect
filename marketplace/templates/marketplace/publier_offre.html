@@ -1,0 +1,29 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}🛒 Publier une Offre | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Tableau de bord</a>
+<a href="{% url 'mes_produits' %}">📦 Mes Produits</a>
+<a href="{% url 'publier_offre' %}" class="active">🛒 Publier une Offre</a>
+<a href="{% url 'marche_public' %}">🌍 Marché Public</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% extends "users/dashboard_base.html" %}
+{% block title %}🛒 Publier une Offre | AgriConnect{% endblock %}
+
+{% block content %}
+<h1 style="color:#2e7d32;">🛒 Publier une Offre</h1>
+<p style="color:#555;">Choisissez un produit de votre stock à mettre sur le marché.</p>
+
+<div class="card" style="max-width:600px; padding:20px; margin:auto;">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success" style="margin-top:10px; width:100%;">🚀 Publier sur le Marché</button>
+  </form>
+</div>
+{% endblock %}
+

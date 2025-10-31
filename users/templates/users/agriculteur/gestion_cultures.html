@@ -1,0 +1,62 @@
+{% extends "users/dashboard_base.html" %}
+{% block title %}Gestion des Cultures{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Tableau de bord</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Cultures</a>
+<a href="#">📦 Stock</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<h1>🌾 Gestion des Cultures</h1>
+
+<div class="card">
+  <h3>➕ Ajouter une nouvelle culture</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">💾 Enregistrer</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>📋 Liste de vos cultures</h3>
+  <table border="1" width="100%">
+    <tr>
+      <th>Nom</th>
+      <th>Superficie (ha)</th>
+      <th>Date semis</th>
+      <th>Date récolte</th>
+      <th>Rendement (t)</th>
+      <th>Photo</th>
+      <th>État</th>
+      <th>Actions</th>
+    </tr>
+    {% for c in cultures %}
+    <tr>
+      <td>{{ c.nom }}</td>
+      <td>{{ c.superficie }}</td>
+      <td>{{ c.date_semis }}</td>
+      <td>{{ c.date_recolte|default:"-" }}</td>
+      <td>{{ c.rendement|default:"-" }}</td>
+      <td>
+        {% if c.photo_champ %}
+          <img src="{{ c.photo_champ.url }}" alt="Photo" width="60" height="60" style="border-radius:5px;">
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>{{ c.get_etat_display }}</td>
+      <td>
+        <a href="{% url 'edit_culture' c.id %}">✏️</a> |
+        <a href="{% url 'delete_culture' c.id %}" onclick="return confirm('Supprimer cette culture ?')">🗑️</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8">Aucune culture enregistrée.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

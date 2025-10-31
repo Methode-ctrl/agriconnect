@@ -1,0 +1,252 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}⚙️ Préférences de notifications | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .prefs-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  
+  .prefs-section {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  
+  .prefs-section h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #2d3748;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .switch-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .switch-container:last-child {
+    border-bottom: none;
+  }
+  
+  .switch-label {
+    flex: 1;
+  }
+  
+  .switch-label h4 {
+    margin: 0 0 5px 0;
+    color: #2d3748;
+    font-size: 1em;
+  }
+  
+  .switch-label p {
+    margin: 0;
+    color: #718096;
+    font-size: 0.9em;
+  }
+  
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+  }
+  
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e0;
+    transition: .4s;
+    border-radius: 34px;
+  }
+  
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+  
+  input:checked + .slider {
+    background-color: #48bb78;
+  }
+  
+  input:checked + .slider:before {
+    transform: translateX(26px);
+  }
+</style>
+
+<div class="prefs-container">
+  <h1 style="text-align: center; margin-bottom: 30px;">⚙️ Préférences de Notifications</h1>
+  
+  <form method="post">
+    {% csrf_token %}
+    
+    <!-- Notifications Météo -->
+    <div class="prefs-section">
+      <h3>🌦️ Notifications Météo</h3>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Alertes météo</h4>
+          <p>Recevoir des alertes en cas de conditions météo dangereuses</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="alertes_meteo" {% if prefs.alertes_meteo %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Prévisions quotidiennes</h4>
+          <p>Recevoir les prévisions météo chaque matin</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="previsions_quotidiennes" {% if prefs.previsions_quotidiennes %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Conseils de semis</h4>
+          <p>Être notifié quand les conditions sont idéales pour semer</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="conseils_semis" {% if prefs.conseils_semis %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <!-- Notifications Cultures -->
+    <div class="prefs-section">
+      <h3>🌱 Notifications Cultures</h3>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Rappels de récolte</h4>
+          <p>Recevoir des rappels avant la date de récolte prévue</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="rappels_recolte" {% if prefs.rappels_recolte %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Alertes maladies</h4>
+          <p>Être alerté des risques de maladies pour vos cultures</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="alertes_maladies" {% if prefs.alertes_maladies %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <!-- Notifications Marché -->
+    <div class="prefs-section">
+      <h3>🛒 Notifications Marché</h3>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Nouvelles offres</h4>
+          <p>Être notifié des nouvelles offres correspondant à vos alertes</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="nouvelles_offres" {% if prefs.nouvelles_offres %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Alertes de prix</h4>
+          <p>Être averti quand les prix correspondent à vos critères</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="alertes_prix" {% if prefs.alertes_prix %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <!-- Canaux de notification -->
+    <div class="prefs-section">
+      <h3>📱 Canaux de notification</h3>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Notifications Email</h4>
+          <p>Recevoir les notifications par email</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="email" {% if prefs.email %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Notifications SMS</h4>
+          <p>Recevoir les notifications par SMS (sous réserve de disponibilité)</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="sms" {% if prefs.sms %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="switch-container">
+        <div class="switch-label">
+          <h4>Notifications Push</h4>
+          <p>Recevoir les notifications dans l'application</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" name="push" {% if prefs.push %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <!-- Boutons -->
+    <div style="display: flex; gap: 10px;">
+      <button type="submit" class="btn btn-primary" style="flex: 1;">
+        ✅ Enregistrer les préférences
+      </button>
+      <a href="{% url 'mes_notifications' %}" class="btn btn-secondary" style="flex: 1; text-align: center; background: #718096; color: white;">
+        ← Retour
+      </a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

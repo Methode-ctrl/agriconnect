@@ -1,0 +1,159 @@
+/* ================================================= */
+/* 1. STYLES GLOBALES & FOND DE PAGE */
+/* ================================================= */
+
+body {
+    /* Utilisation de la police Verdana comme dans le PlantUML, ou une police moderne */
+    font-family: 'Verdana', Geneva, Tahoma, sans-serif; 
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Cache le débordement des éléments pour le centrage */
+    overflow: hidden; 
+}
+
+.login-page {
+    /* Remplacez 'img/background.jpg' par le chemin réel de votre image de champ */
+    background: url('{% static "img/background.png" %}') no-repeat center center fixed;
+    background-size: cover;
+    filter: blur(5px); /* Applique l'effet de flou à l'arrière-plan */
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* ================================================= */
+/* 2. CONTENEUR PRINCIPAL DU FORMULAIRE */
+/* ================================================= */
+
+.login-container {
+    background-color: rgba(255, 255, 255, 0.95); /* Blanc semi-transparent */
+    padding: 40px 50px;
+    border-radius: 20px; /* Bords arrondis */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); /* Ombre portée douce */
+    width: 100%;
+    max-width: 420px; /* Largeur fixe pour le conteneur */
+    text-align: center;
+    position: relative; /* Positionné au-dessus de l'arrière-plan */
+    z-index: 10; 
+}
+
+/* ================================================= */
+/* 3. EN-TÊTE ET TITRES */
+/* ================================================= */
+
+.logo-area {
+    margin-bottom: 20px;
+}
+
+.logo {
+    width: 60px; /* Taille du logo */
+    height: 60px;
+}
+
+h1 {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #333;
+    margin-top: 5px;
+    margin-bottom: 0;
+}
+
+.subtitle {
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+
+/* ================================================= */
+/* 4. FORMULAIRE ET CHAMPS DE SAISIE */
+/* ================================================= */
+
+/* Correction de l'enveloppement par défaut de Django */
+.login-form p {
+    margin-bottom: 15px;
+}
+
+.login-form input[type="text"],
+.login-form input[type="email"],
+.login-form input[type="password"] {
+    width: calc(100% - 20px); /* Ajustement pour le padding */
+    padding: 10px 10px 10px 40px; /* Espace pour l'icône + padding */
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1em;
+    box-sizing: border-box;
+    /* Réinitialise la couleur d'arrière-plan pour les champs */
+    background-color: #f9f9f9; 
+}
+
+.login-form input:focus {
+    border-color: #4CAF50; /* Couleur verte au focus */
+    outline: none;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+}
+
+/* Styles pour les icônes (si vous les utilisez) - nécessite un wrapper ou une image de fond */
+/* Si vous utilisez des icones (comme Font Awesome), il faudra un wrapper autour de l'input */
+
+/* ================================================= */
+/* 5. BOUTONS */
+/* ================================================= */
+
+.btn-primary {
+    background-color: #007bff; /* Bleu principal pour "Se connecter" */
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    width: auto;
+    display: inline-block;
+    margin-right: 15px; /* Espace entre les boutons */
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 0.9em;
+}
+
+.options a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+/* Bouton "Mot de passe oublié" */
+.login-form a {
+    color: #007bff;
+    text-decoration: none;
+    font-size: 0.95em;
+}
+
+.register-link {
+    margin-top: 20px;
+    font-size: 0.95em;
+    color: #666;
+}
+
+.register-link a {
+    color: #4CAF50; /* Vert pour "Créer un compte" */
+    font-weight: bold;
+    text-decoration: none;
+}

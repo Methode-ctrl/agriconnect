@@ -1,0 +1,29 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}📰 Actualités Agricoles | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Tableau de bord</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Cultures</a>
+<a href="{% url 'mes_produits' %}">📦 Mes produits</a>
+<a href="{% url 'marche_public' %}">🌍 Marché</a>
+<a href="{% url 'actualites_agriculteur' %}">📰 Actualités</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<h1>📰 Actualités Agricoles</h1>
+<div class="card">
+  <p>Bienvenue dans la section des actualités agricoles. Ici, vous verrez :</p>
+  <ul>
+    <li>🌦️ Les dernières prévisions météo agricoles</li>
+    <li>🧑🏾‍🌾 Des conseils pour vos cultures</li>
+    <li>💰 Les nouvelles opportunités du marché</li>
+  </ul>
+
+  <p style="margin-top:15px;">
+    (Cette section sera connectée plus tard à un module dynamique d’actualités.)
+  </p>
+</div>
+{% endblock %}

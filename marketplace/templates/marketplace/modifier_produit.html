@@ -1,0 +1,179 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}✏️ Modifier le produit | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Accueil</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Gestion des cultures</a>
+<a href="{% url 'mes_produits' %}">📦 Mes produits</a>
+<a href="{% url 'marche_public' %}">🌍 Voir le marché</a>
+<a href="{% url 'actualites_agriculteur' %}">📰 Actualités agricoles</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+<a href="#">🔔 Notifications</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<style>
+  .form-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 750px;
+    margin: 0 auto;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #2d3748;
+  }
+  
+  .form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 1em;
+    box-sizing: border-box;
+  }
+  
+  .form-control:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+  }
+  
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+    text-align: center;
+  }
+  
+  .btn-primary {
+    background: #3182ce;
+    color: white;
+    width: 100%;
+  }
+  
+  .btn-primary:hover {
+    background: #2c5aa0;
+  }
+  
+  .btn-secondary {
+    background: #718096;
+    color: white;
+    margin-top: 10px;
+    width: 100%;
+  }
+  
+  .btn-secondary:hover {
+    background: #4a5568;
+  }
+  
+  .alert {
+    padding: 12px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+  }
+  
+  .alert-success {
+    background: #c6f6d5;
+    color: #22543d;
+    border-left: 4px solid #38a169;
+  }
+  
+  .alert-error {
+    background: #fed7d7;
+    color: #742a2a;
+    border-left: 4px solid #e53e3e;
+  }
+  
+  .current-image {
+    margin-top: 10px;
+    max-width: 200px;
+    border-radius: 8px;
+    border: 2px solid #e2e8f0;
+  }
+</style>
+
+<h1 style="text-align:center; margin-bottom:30px;">✏️ Modifier le produit</h1>
+
+<!-- Messages -->
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="form-card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+      <div class="form-group">
+        <label for="{{ form.nom.id_for_label }}">🌾 Nom du produit *</label>
+        {{ form.nom }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.variete.id_for_label }}">🧬 Variété</label>
+        {{ form.variete }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.quantite.id_for_label }}">📦 Quantité (kilogrammes) *</label>
+        {{ form.quantite }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.prix.id_for_label }}">💰 Prix par kg (BIF) *</label>
+        {{ form.prix }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.date_dispo.id_for_label }}">📅 Date de disponibilité *</label>
+        {{ form.date_dispo }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.localisation.id_for_label }}">📍 Localisation *</label>
+        {{ form.localisation }}
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label for="{{ form.photo_produit.id_for_label }}">📷 Photo du produit</label>
+      {{ form.photo_produit }}
+      {% if produit.photo_produit %}
+        <p style="margin-top: 10px; color: #718096;">Photo actuelle :</p>
+        <img src="{{ produit.photo_produit.url }}" alt="{{ produit.nom }}" class="current-image">
+      {% endif %}
+    </div>
+    
+    <button type="submit" class="btn btn-primary">
+      ✅ Enregistrer les modifications
+    </button>
+    
+    <a href="{% url 'mes_produits' %}" class="btn btn-secondary">
+      ← Retour à mes produits
+    </a>
+  </form>
+</div>
+
+{% endblock %}

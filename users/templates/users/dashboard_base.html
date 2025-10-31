@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard | AgriConnect{% endblock %}</title>
+    <style>
+        /* ---------------------------------- */
+        /* STYLES GÉNÉRAUX ET STRUCTURELS */
+        /* ---------------------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f7fafc;
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h2 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-header p {
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+        
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            transition: background 0.3s, transform 0.2s;
+            font-size: 0.95em;
+        }
+        
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+        
+        .sidebar a.active {
+            background: rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 30px;
+        }
+        
+        /* ---------------------------------- */
+        /* COMPOSANTS UTILITAIRES */
+        /* ---------------------------------- */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-success:hover { background: #38a169; }
+        .btn-warning { background: #ed8936; color: white; }
+        .btn-warning:hover { background: #dd6b20; }
+        .btn-danger { background: #e53e3e; color: white; }
+        .btn-danger:hover { background: #c53030; }
+        
+        .btn-sm { padding: 8px 15px; font-size: 0.9em; }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success { background: #c6f6d5; color: #22543d; border-left: 4px solid #38a169; }
+        .alert-error { background: #fed7d7; color: #742a2a; border-left: 4px solid #e53e3e; }
+        .alert-info { background: #bee3f8; color: #2c5aa0; border-left: 4px solid #3182ce; }
+        .alert-warning { background: #feebc8; color: #7c2d12; border-left: 4px solid #ed8936; }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>🌾 AgriConnect</h2>
+            <p>{{ user.prenom }} {{ user.nom }}</p>
+            <small style="opacity: 0.7;">{{ user.get_role_display }}</small>
+        </div>
+        
+        <nav>
+            {% if user.role == 'agriculteur' %}
+                <a href="{% url 'dashboard_agriculteur' %}" {% if request.resolver_match.url_name == 'dashboard_agriculteur' %}class="active"{% endif %}>🏠 Accueil</a>
+                <a href="{% url 'gestion_cultures' %}" {% if request.resolver_match.url_name == 'gestion_cultures' %}class="active"{% endif %}>🌱 Gestion des cultures</a>
+                <a href="{% url 'mes_produits' %}" {% if request.resolver_match.url_name == 'mes_produits' %}class="active"{% endif %}>📦 Mes produits</a>
+                <a href="{% url 'marche_public' %}" {% if request.resolver_match.url_name == 'marche_public' %}class="active"{% endif %}>🌍 Marché</a>
+                <a href="{% url 'liste_conversations' %}" {% if 'conversation' in request.path or 'chat' in request.path %}class="active"{% endif %}>💬 Messagerie</a>
+                <a href="{% url 'mes_groupes' %}" {% if 'groupe' in request.path %}class="active"{% endif %}>👥 Groupes</a>
+                <a href="{% url 'actualites_agriculteur' %}" {% if 'actualite' in request.path or 'publication' in request.path %}class="active"{% endif %}>📰 Actualités</a>
+                <a href="{% url 'previsions_meteo' %}" {% if 'previsions' in request.path %}class="active"{% endif %}>🌦️ Météo</a>
+                <a href="{% url 'mes_notifications' %}" {% if 'notification' in request.path %}class="active"{% endif %}>
+                    🔔 Notifications
+                    {% if nb_notifications_non_lues > 0 %}
+                        <span style="background: #e53e3e; color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.75em; margin-left: 5px;">
+                            {{ nb_notifications_non_lues }}
+                        </span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'logout' %}" style="border-top: 1px solid rgba(255,255,255,0.2); margin-top: 10px; padding-top: 10px;">🚪 Déconnexion</a>
+                
+            {% elif user.role == 'acheteur' %}
+                <a href="{% url 'dashboard_acheteur' %}" {% if request.resolver_match.url_name == 'dashboard_acheteur' %}class="active"{% endif %}>🏠 Accueil</a>
+                <a href="{% url 'marche_public' %}" {% if request.resolver_match.url_name == 'marche_public' %}class="active"{% endif %}>🛒 Marché</a>
+                <a href="{% url 'mes_commandes' %}" {% if 'commande' in request.path %}class="active"{% endif %}>📦 Mes commandes</a>
+        
+                <a href="{% url 'mes_alertes' %}" {% if 'alerte' in request.path %}class="active"{% endif %}>🔔 Alertes</a>
+                <a href="{% url 'mes_favoris' %}" {% if 'favori' in request.path %}class="active"{% endif %}>⭐ Favoris</a>
+                
+                <a href="{% url 'liste_conversations' %}" {% if 'conversation' in request.path or 'chat' in request.path %}class="active"{% endif %}>💬 Messagerie</a>
+                <a href="{% url 'mes_notifications' %}" {% if 'notification' in request.path %}class="active"{% endif %}>
+                    🔔 Notifications
+                    {% if nb_notifications_non_lues > 0 %}
+                        <span style="background: #e53e3e; color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.75em; margin-left: 5px;">
+                            {{ nb_notifications_non_lues }}
+                        </span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'logout' %}" style="border-top: 1px solid rgba(255,255,255,0.2); margin-top: 10px; padding-top: 10px;">🚪 Déconnexion</a>
+                
+            {% elif user.role == 'cooperative' %}
+                <a href="#">🏠 Accueil</a>
+                <a href="#">👥 Membres</a>
+                <a href="{% url 'marche_public' %}">🛒 Marché</a>
+                <a href="#">📊 Statistiques</a>
+                <a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+                <a href="{% url 'logout' %}">🚪 Déconnexion</a>
+                
+            {% elif user.role == 'expert' %}
+                <a href="#">🏠 Accueil</a>
+                <a href="#">📚 Conseils</a>
+                <a href="#">🌾 Cultures</a>
+                <a href="{% url 'marche_public' %}">🛒 Marché</a>
+                <a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+                <a href="{% url 'logout' %}">🚪 Déconnexion</a>
+                
+            {% else %}
+                <a href="#">🏠 Accueil</a>
+                <a href="{% url 'logout' %}">🚪 Déconnexion</a>
+            {% endif %}
+        </nav>
+    </div>
+    
+    <div class="main-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}
+        {% endblock content %}
+        </div>
+</body>
+</html>

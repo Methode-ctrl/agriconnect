@@ -1,0 +1,26 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Supprimer une culture | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Tableau de bord</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Cultures</a>
+<a href="#">📦 Stock</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<h1>⚠️ Supprimer la culture</h1>
+
+<div class="card" style="background:#fff3f3; border:1px solid #ffcccc;">
+  <p>Voulez-vous vraiment supprimer la culture <strong>{{ culture.nom }}</strong> ?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" style="background:#e53935;">🗑️ Oui, supprimer</button>
+    <a href="{% url 'gestion_cultures' %}" style="margin-left:10px;">❌ Annuler</a>
+  </form>
+</div>
+{% endblock %}

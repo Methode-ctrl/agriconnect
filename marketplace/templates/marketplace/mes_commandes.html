@@ -1,0 +1,230 @@
+{% extends "users/dashboard_base.html" %}
+{% load humanize %}
+
+{% block title %}📦 Mes Commandes | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .commande-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-left: 4px solid #cbd5e0;
+  }
+  
+  .commande-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 15px;
+  }
+  
+  .statut-badge {
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+  
+  .statut-en_attente { background: #fff3cd; color: #856404; }
+  .statut-confirmee { background: #d1ecf1; color: #0c5460; }
+  .statut-en_preparation { background: #cce5ff; color: #004085; }
+  .statut-en_livraison { background: #d4edda; color: #155724; }
+  .statut-livree { background: #c3e6cb; color: #155724; }
+  .statut-annulee { background: #f8d7da; color: #721c24; }
+  
+  .btn-action {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin-right: 10px;
+    margin-top: 10px;
+  }
+  
+  .btn-annuler {
+    background: #d32f2f;
+    color: white;
+  }
+  
+  .btn-voir {
+    background: #1976d2;
+    color: white;
+  }
+  
+  .btn-action:hover {
+    opacity: 0.8;
+  }
+  
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+  
+  .info-item {
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 6px;
+  }
+  
+  .info-label {
+    font-weight: bold;
+    color: #555;
+    font-size: 0.9em;
+  }
+  
+  .info-value {
+    color: #2d3748;
+    margin-top: 3px;
+  }
+  /* Message styles */
+  .msg { padding:12px 20px; border-radius:8px; margin-bottom:10px; border-left:4px solid transparent; }
+  .msg-error { background:#ffdddd; border-left-color:#d32f2f; }
+  .msg-success { background:#d4edda; border-left-color:#2e7d32; }
+
+  /* Border color per status (avoid inline template in styles) */
+  .border-en_attente { border-left-color: #f59e0b; }
+  .border-confirmee { border-left-color: #0c5460; }
+  .border-en_preparation { border-left-color: #004085; }
+  .border-en_livraison { border-left-color: #1976d2; }
+  .border-livree { border-left-color: #2e7d32; }
+  .border-annulee { border-left-color: #d32f2f; }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+  <h1>📦 Mes Commandes</h1>
+  <a href="{% url 'marche_public' %}" class="btn-action btn-voir">
+    🛒 Continuer mes achats
+  </a>
+</div>
+
+<!-- Messages -->
+{% if messages %}
+<div style="margin-bottom: 20px;">
+  {% for message in messages %}
+  <div class="msg {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if commandes %}
+  <div style="margin-bottom: 20px;">
+    <p style="color: #666;">
+      Total : <strong>{{ commandes.count }}</strong> commande{% if commandes.count > 1 %}s{% endif %}
+    </p>
+  </div>
+
+  {% for commande in commandes %}
+  <div class="commande-card {% if commande.statut == 'livree' %}border-livree{% elif commande.statut == 'annulee' %}border-annulee{% elif commande.statut == 'en_livraison' %}border-en_livraison{% elif commande.statut == 'en_preparation' %}border-en_preparation{% elif commande.statut == 'confirmee' %}border-confirmee{% else %}border-en_attente{% endif %}">
+    
+    <div class="commande-header">
+      <div>
+        <h3 style="margin: 0 0 5px 0;">{{ commande.offre.produit.nom }}</h3>
+        <p style="margin: 0; color: #666;">Commande #{{ commande.id }}</p>
+      </div>
+      <span class="statut-badge statut-{{ commande.statut }}">
+        {% if commande.statut == 'en_attente' %}⏳ En attente
+        {% elif commande.statut == 'confirmee' %}✅ Confirmée
+        {% elif commande.statut == 'en_preparation' %}📦 En préparation
+        {% elif commande.statut == 'en_livraison' %}🚚 En livraison
+        {% elif commande.statut == 'livree' %}🎉 Livrée
+        {% elif commande.statut == 'annulee' %}❌ Annulée
+        {% endif %}
+      </span>
+    </div>
+    
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-label">📦 Quantité</div>
+        <div class="info-value">{{ commande.quantite }} kg</div>
+      </div>
+      
+      <div class="info-item">
+        <div class="info-label">💰 Prix total</div>
+        <div class="info-value">{{ commande.prix_total|floatformat:0 }} BIF</div>
+      </div>
+      
+      <div class="info-item">
+        <div class="info-label">👨‍🌾 Vendeur</div>
+        <div class="info-value">{{ commande.offre.vendeur.prenom }} {{ commande.offre.vendeur.nom }}</div>
+      </div>
+      
+      <div class="info-item">
+        <div class="info-label">📅 Date de commande</div>
+        <div class="info-value">{{ commande.date_commande|date:'d/m/Y à H:i' }}</div>
+      </div>
+    </div>
+    
+    {% if commande.adresse_livraison %}
+    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 15px;">
+      <div class="info-label">📍 Adresse de livraison</div>
+      <div class="info-value">{{ commande.adresse_livraison }}</div>
+    </div>
+    {% endif %}
+    
+    {% if commande.date_livraison_prevue %}
+    <div style="margin-bottom: 10px;">
+      <span class="info-label">🗓️ Livraison prévue :</span>
+      <span class="info-value">{{ commande.date_livraison_prevue|date:'d/m/Y' }}</span>
+    </div>
+    {% endif %}
+    
+    {% if commande.date_livraison_reelle %}
+    <div style="margin-bottom: 10px;">
+      <span class="info-label">✅ Livrée le :</span>
+      <span class="info-value">{{ commande.date_livraison_reelle|date:'d/m/Y' }}</span>
+    </div>
+    {% endif %}
+    
+    {% if commande.notes %}
+    <div style="background: #fff3cd; padding: 12px; border-radius: 6px; margin-top: 15px;">
+      <div class="info-label">📝 Notes</div>
+      <div class="info-value">{{ commande.notes }}</div>
+    </div>
+    {% endif %}
+    
+    <!-- Actions -->
+    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0;">
+      <a href="{% url 'detail_commande' commande.id %}" class="btn-action btn-voir">
+        👁️ Voir les détails
+      </a>
+      
+      {% if commande.statut == 'en_attente' or commande.statut == 'confirmee' %}
+        <form method="post" action="{% url 'annuler_commande' commande.id %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-action btn-annuler" onclick="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?')">
+            ❌ Annuler la commande
+          </button>
+        </form>
+      {% endif %}
+      
+      {% if commande.statut == 'livree' %}
+        <a href="{% url 'creer_evaluation' commande.id %}" class="btn-action" style="background: #f59e0b; color: white;">
+          ⭐ Laisser un avis
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+{% else %}
+  <div style="text-align: center; padding: 60px 20px; color: #718096; background: white; border-radius: 12px;">
+    <div style="font-size: 4em; margin-bottom: 20px;">📭</div>
+    <h3>Aucune commande</h3>
+    <p>Vous n'avez pas encore passé de commande.</p>
+    <a href="{% url 'marche_public' %}" class="btn-action btn-voir" style="margin-top: 20px;">
+      🌍 Explorer le marché
+    </a>
+  </div>
+{% endif %}
+
+{% endblock %}

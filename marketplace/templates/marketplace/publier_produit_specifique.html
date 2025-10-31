@@ -1,0 +1,200 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}🛒 Publier une Offre | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Accueil</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Gestion des cultures</a>
+<a href="{% url 'mes_produits' %}">📦 Mes produits</a>
+<a href="{% url 'marche_public' %}">🌍 Voir le marché</a>
+<a href="{% url 'actualites_agriculteur' %}">📰 Actualités agricoles</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+<a href="#">🔔 Notifications</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<style>
+  .form-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 650px;
+    margin: 0 auto;
+  }
+  
+  .produit-info {
+    background: #f7fafc;
+    border-left: 4px solid #4CAF50;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+  }
+  
+  .produit-info h3 {
+    margin-top: 0;
+    color: #2d3748;
+  }
+  
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    color: #4a5568;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #2d3748;
+  }
+  
+  .form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 1em;
+    box-sizing: border-box;
+  }
+  
+  .form-control:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+  }
+  
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+  }
+  
+  .btn-success {
+    background: #4CAF50;
+    color: white;
+    width: 100%;
+  }
+  
+  .btn-success:hover {
+    background: #45a049;
+  }
+  
+  .btn-secondary {
+    background: #718096;
+    color: white;
+    margin-top: 10px;
+    width: 100%;
+    text-align: center;
+  }
+  
+  .btn-secondary:hover {
+    background: #4a5568;
+  }
+  
+  .alert {
+    padding: 12px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+  }
+  
+  .alert-error {
+    background: #fed7d7;
+    color: #742a2a;
+    border-left: 4px solid #e53e3e;
+  }
+</style>
+
+<h1 style="text-align:center; margin-bottom:30px;">🛒 Publier une offre sur le Marché</h1>
+
+<!-- Messages d'erreur -->
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="form-card">
+  <!-- Informations sur le produit -->
+  <div class="produit-info">
+    <h3>📦 Produit sélectionné</h3>
+    <div class="info-row">
+      <span><strong>Nom :</strong></span>
+      <span>{{ produit.nom }}{% if produit.variete %} ({{ produit.variete }}){% endif %}</span>
+    </div>
+    <div class="info-row">
+      <span><strong>Stock disponible :</strong></span>
+      <span>{{ produit.quantite }} tonnes</span>
+    </div>
+    <div class="info-row">
+      <span><strong>Prix de base :</strong></span>
+      <span>{{ produit.prix }} BIF/tonne</span>
+    </div>
+    <div class="info-row">
+      <span><strong>Localisation :</strong></span>
+      <span>{{ produit.localisation }}</span>
+    </div>
+  </div>
+
+  <!-- Formulaire de publication -->
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="id_quantite">📦 Quantité à vendre (en tonnes) :</label>
+      <input 
+        type="number" 
+        step="0.1" 
+        min="0" 
+        max="{{ produit.quantite }}"
+        name="quantite" 
+        id="id_quantite"
+        class="form-control" 
+        placeholder="Ex : 5.0" 
+        required>
+      <small style="color: #718096; display: block; margin-top: 5px;">
+        Maximum disponible : {{ produit.quantite }} tonnes
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label for="id_prix">💰 Prix par tonne (en BIF) :</label>
+      <input 
+        type="number" 
+        min="0" 
+        name="prix" 
+        id="id_prix"
+        class="form-control" 
+        placeholder="Ex : 150000" 
+        value="{{ produit.prix }}"
+        required>
+      <small style="color: #718096; display: block; margin-top: 5px;">
+        Prix suggéré : {{ produit.prix }} BIF
+      </small>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+      🚀 Publier sur le Marché
+    </button>
+    
+    <a href="{% url 'mes_produits' %}" class="btn btn-secondary">
+      ← Retour à mes produits
+    </a>
+  </form>
+</div>
+
+{% endblock %}

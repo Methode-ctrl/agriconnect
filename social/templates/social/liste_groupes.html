@@ -1,0 +1,103 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}👥 Mes Groupes | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .groupe-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s;
+  }
+  
+  .groupe-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  
+  .groupe-info h3 {
+    margin: 0 0 10px 0;
+    color: #2d3748;
+  }
+  
+  .groupe-meta {
+    color: #718096;
+    font-size: 0.9em;
+  }
+  
+  .groupe-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: opacity 0.2s;
+  }
+  
+  .btn:hover {
+    opacity: 0.8;
+  }
+  
+  .btn-primary {
+    background: #667eea;
+    color: white;
+  }
+  
+  .btn-success {
+    background: #48bb78;
+    color: white;
+  }
+</style>
+
+<div style="max-width: 900px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1>👥 Mes Groupes</h1>
+    <a href="{% url 'creer_groupe' %}" class="btn btn-success">
+      ➕ Créer un groupe
+    </a>
+  </div>
+  
+  {% if groupes %}
+    {% for groupe in groupes %}
+    <div class="groupe-card">
+      <div class="groupe-info">
+        <h3>{{ groupe.nom }}</h3>
+        <p class="groupe-meta">
+          👤 {{ groupe.membres.count }} membre{% if groupe.membres.count > 1 %}s{% endif %} 
+          | Créé le {{ groupe.date_creation|date:"d/m/Y" }}
+        </p>
+        {% if groupe.description %}
+        <p style="color: #4a5568; margin-top: 5px;">{{ groupe.description }}</p>
+        {% endif %}
+      </div>
+      
+      <div class="groupe-actions">
+        <a href="{% url 'chat_groupe' groupe.id %}" class="btn btn-primary">
+          💬 Ouvrir
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align: center; padding: 60px 20px; color: #718096;">
+      <div style="font-size: 4em; margin-bottom: 20px;">👥</div>
+      <h3>Aucun groupe</h3>
+      <p>Créez votre premier groupe pour discuter avec plusieurs personnes</p>
+      <a href="{% url 'creer_groupe' %}" class="btn btn-success" style="margin-top: 20px; display: inline-block;">
+        ➕ Créer un groupe
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

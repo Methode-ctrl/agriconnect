@@ -1,0 +1,11 @@
+{% extends "users/dashboard_base.html" %}
+{% block title %}{{ action }} Culture{% endblock %}
+
+{% block content %}
+<h1>{{ action }} une culture</h1>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{{ action }}</button>
+</form>
+{% endblock %}

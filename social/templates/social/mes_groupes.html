@@ -1,0 +1,164 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}👥 Mes Groupes | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .groupes-container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  
+  .groupes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+  
+  .groupe-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  
+  .groupe-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+  
+  .groupe-image {
+    width: 100%;
+    height: 150px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    color: white;
+  }
+  
+  .groupe-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .groupe-body {
+    padding: 20px;
+  }
+  
+  .groupe-name {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #2d3748;
+    margin-bottom: 10px;
+  }
+  
+  .groupe-description {
+    color: #4a5568;
+    font-size: 0.9em;
+    margin-bottom: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+   
+    -webkit-box-orient: vertical;
+  }
+  
+  .groupe-stats {
+    display: flex;
+    gap: 20px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.9em;
+    color: #718096;
+  }
+  
+  .badge-createur {
+    background: #667eea;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: bold;
+  }
+</style>
+
+<div class="groupes-container">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div>
+      <h1>👥 Mes Groupes</h1>
+      <p style="color: #718096; margin-top: 5px;">
+        Gérez vos groupes de discussion et collaborez avec d'autres agriculteurs
+      </p>
+    </div>
+    <a href="{% url 'creer_groupe' %}" class="btn btn-primary">
+      ➕ Créer un groupe
+    </a>
+  </div>
+  
+  {% if groupes %}
+    <div class="groupes-grid">
+      {% for groupe in groupes %}
+        <a href="{% url 'detail_groupe' groupe.id %}" style="text-decoration: none; color: inherit;">
+          <div class="groupe-card">
+            <div class="groupe-image">
+              {% if groupe.photo_groupe %}
+                <img src="{{ groupe.photo_groupe.url }}" alt="{{ groupe.nom }}">
+              {% else %}
+                👥
+              {% endif %}
+            </div>
+            
+            <div class="groupe-body">
+              <div class="groupe-name">
+                {{ groupe.nom }}
+                {% if groupe.createur == request.user %}
+                  <span class="badge-createur">Créateur</span>
+                {% endif %}
+              </div>
+              
+              <div style="color: #718096; font-size: 0.85em; margin-bottom: 10px;">
+                📂 {{ groupe.type }}
+              </div>
+              
+              {% if groupe.description %}
+                <div class="groupe-description">
+                  {{ groupe.description }}
+                </div>
+              {% endif %}
+              
+              <div class="groupe-stats">
+                <div>
+                  <strong>{{ groupe.nb_membres }}</strong> membre{% if groupe.nb_membres > 1 %}s{% endif %}
+                </div>
+                <div>
+                  <strong>{{ groupe.nb_publications }}</strong> message{% if groupe.nb_publications > 1 %}s{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="text-align: center; padding: 60px 20px;">
+      <div style="font-size: 4em; margin-bottom: 20px;">👥</div>
+      <h3>Aucun groupe</h3>
+      <p style="color: #718096; margin-bottom: 20px;">
+        Créez votre premier groupe pour commencer à collaborer
+      </p>
+      <a href="{% url 'creer_groupe' %}" class="btn btn-primary">
+        ➕ Créer un groupe
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}
