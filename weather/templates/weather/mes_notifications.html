@@ -1,0 +1,288 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}🔔 Notifications | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+  
+  .notif-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    gap: 15px;
+    transition: transform 0.2s;
+    border-left: 4px solid #cbd5e0;
+    position: relative;
+  }
+  
+  .notif-card:hover {
+    transform: translateX(5px);
+  }
+  
+  .notif-card.non-lue {
+    background: #f0f9ff;
+    border-left-color: #3182ce;
+  }
+  
+  .notif-icon {
+    font-size: 2.5em;
+    flex-shrink: 0;
+  }
+  
+  .notif-content {
+    flex: 1;
+  }
+  
+  .notif-titre {
+    font-weight: bold;
+    color: #2d3748;
+    margin-bottom: 8px;
+    font-size: 1.1em;
+  }
+  
+  .notif-message {
+    color: #4a5568;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  
+  .notif-date {
+    font-size: 0.85em;
+    color: #718096;
+  }
+  
+  .badge-new {
+    background: #3182ce;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+  }
+  
+  .notif-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  
+  .btn-action {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity 0.2s;
+  }
+  
+  .btn-action:hover {
+    opacity: 0.8;
+  }
+  
+  .btn-confirmer {
+    background: #2e7d32;
+    color: white;
+  }
+  
+  .btn-annuler {
+    background: #d32f2f;
+    color: white;
+  }
+  
+  .btn-voir {
+    background: #1976d2;
+    color: white;
+  }
+  
+  .btn-supprimer {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: transparent;
+    border: none;
+    font-size: 1.3em;
+    cursor: pointer;
+    color: #d32f2f;
+    padding: 5px 10px;
+    transition: transform 0.2s;
+  }
+  
+  .btn-supprimer:hover {
+    transform: scale(1.2);
+  }
+  
+  .btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    display: inline-block;
+  }
+  
+  .btn-primary {
+    background: #2e7d32;
+    color: white;
+  }
+  
+  .btn-secondary {
+    background: #718096;
+    color: white;
+  }
+  /* Message styles to avoid template expressions inside inline CSS */
+  .msg { padding:12px 20px; border-radius:8px; margin-bottom:10px; border-left:4px solid transparent; }
+  .msg-error { background:#ffdddd; border-left-color:#d32f2f; }
+  .msg-success { background:#d4edda; border-left-color:#2e7d32; }
+</style>
+
+<!-- Messages de succès/erreur -->
+{% if messages %}
+<div style="margin-bottom: 20px;">
+  {% for message in messages %}
+  <div class="msg {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="notif-header">
+  <div>
+    <h1>🔔 Notifications</h1>
+    {% if nb_non_lues > 0 %}
+      <span class="badge-new">{{ nb_non_lues }} nouvelle{% if nb_non_lues > 1 %}s{% endif %}</span>
+    {% endif %}
+  </div>
+  
+  <div style="display: flex; gap: 10px;">
+    {% if nb_non_lues > 0 %}
+      <a href="{% url 'marquer_toutes_lues' %}" class="btn btn-primary">
+        ✓ Tout marquer comme lu
+      </a>
+    {% endif %}
+    {% if notifications %}
+      <form method="post" action="{% url 'supprimer_toutes_notifications' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary" onclick="return confirm('Supprimer toutes les notifications ?')">
+          🗑️ Tout supprimer
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  {% if notifications %}
+    {% for notif in notifications %}
+      <div class="notif-card {% if not notif.lue %}non-lue{% endif %}">
+        <!-- Bouton supprimer -->
+        <form method="post" action="{% url 'supprimer_notification' notif.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-supprimer" title="Supprimer cette notification" onclick="return confirm('Supprimer cette notification ?')">
+            🗑️
+          </button>
+        </form>
+        
+        <div class="notif-icon">
+          {% if notif.type_notification == 'nouvelle_commande' %}📦
+          {% elif notif.type_notification == 'commande_confirmee' %}✅
+          {% elif notif.type_notification == 'commande_en_preparation' %}📦
+          {% elif notif.type_notification == 'commande_en_livraison' %}🚚
+          {% elif notif.type_notification == 'commande_livree' %}🎉
+          {% elif notif.type_notification == 'commande_annulee' %}❌
+          {% elif notif.type_notification == 'negociation' %}💬
+          {% elif notif.type_notification == 'evaluation' %}⭐
+          {% elif notif.type_notification == 'alerte' %}⚠️
+          {% else %}🔔
+          {% endif %}
+        </div>
+        
+        <div class="notif-content">
+          <div class="notif-titre">
+            {{ notif.titre }}
+            {% if not notif.lue %}
+              <span style="color: #3182ce; font-size: 0.8em;">● Nouveau</span>
+            {% endif %}
+          </div>
+          
+          <div class="notif-message">
+            {{ notif.message|linebreaks }}
+          </div>
+          
+          <div class="notif-date">
+            📅 {{ notif.date_creation|naturaltime }}
+            {% if notif.lue %}
+              <span style="color: #38a169;">✓ Lu</span>
+            {% endif %}
+          </div>
+          
+          <!-- Actions selon le type de notification -->
+          {% if notif.commande %}
+            <div class="notif-actions">
+              <!-- Si c'est une nouvelle commande et que l'utilisateur est le VENDEUR -->
+              {% if notif.type_notification == 'nouvelle_commande' and notif.commande.offre.vendeur == request.user %}
+                {% if notif.commande.statut == 'en_attente' %}
+                  <form method="post" action="{% url 'action_rapide_commande' notif.commande.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="confirmer">
+                    <button type="submit" class="btn-action btn-confirmer">
+                      ✅ Confirmer la commande
+                    </button>
+                  </form>
+                  
+                  <form method="post" action="{% url 'action_rapide_commande' notif.commande.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="annuler">
+                    <button type="submit" class="btn-action btn-annuler" onclick="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?')">
+                      ❌ Annuler la commande
+                    </button>
+                  </form>
+                {% endif %}
+                
+                <a href="{% url 'gerer_commande' notif.commande.id %}" class="btn-action btn-voir">
+                  👁️ Voir les détails
+                </a>
+                
+              <!-- Si c'est l'ACHETEUR -->
+              {% elif notif.commande.acheteur == request.user %}
+                <a href="{% url 'detail_commande' notif.commande.id %}" class="btn-action btn-voir">
+                  👁️ Voir la commande
+                </a>
+                
+                {% if notif.commande.statut in 'en_attente,confirmee' %}
+                  <a href="{% url 'annuler_commande' notif.commande.id %}" class="btn-action btn-annuler">
+                    ❌ Annuler ma commande
+                  </a>
+                {% endif %}
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align: center; padding: 60px 20px; color: #718096;">
+      <div style="font-size: 4em; margin-bottom: 20px;">🔔</div>
+      <h3>Aucune notification</h3>
+      <p>Vous n'avez pas encore de notifications</p>
+      <a href="{% url 'marche_public' %}" class="btn btn-primary" style="margin-top: 20px;">
+        🌍 Explorer le marché
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

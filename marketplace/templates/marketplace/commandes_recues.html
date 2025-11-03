@@ -1,0 +1,61 @@
+{% extends "users/dashboard_base.html" %}
+{% load humanize %}
+{% block title %}Commandes Reçues | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  /* Status pill styles to avoid inline template CSS (fixes linter errors) */
+  .status-pill { padding:8px 15px; border-radius:20px; font-weight:bold; display:inline-block; }
+  .status-livree { background:#d4edda; color:#155724; }
+  .status-annulee { background:#f8d7da; color:#721c24; }
+  .status-en_livraison { background:#d1ecf1; color:#0c5460; }
+  .status-confirmee, .status-en_preparation { background:#fff3cd; color:#856404; }
+  .status-default { background:#e2e3e5; color:#383d41; }
+</style>
+
+<h1>📋 Commandes Reçues</h1>
+
+{% if commandes %}
+<div style="margin-top:20px;">
+  {% for commande in commandes %}
+  <div class="card" style="margin-bottom:20px; padding:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:start;">
+      <div style="flex:1;">
+        <h3>{{ commande.offre.produit.nom }}</h3>
+        <p><strong>Acheteur :</strong> {{ commande.acheteur.prenom }} {{ commande.acheteur.nom }}</p>
+        <p><strong>Contact :</strong> {{ commande.acheteur.telephone }} | {{ commande.acheteur.email }}</p>
+        <p><strong>Quantité :</strong> {{ commande.quantite }} kg</p>
+        <p><strong>Prix total :</strong> {{ commande.prix_total|intcomma }} BIF</p>
+        <p><strong>Date de commande :</strong> {{ commande.date_commande|date:'d/m/Y H:i' }}</p>
+        <p><strong>Adresse de livraison :</strong> {{ commande.adresse_livraison }}</p>
+        {% if commande.date_livraison_prevue %}
+        <p><strong>Livraison souhaitée :</strong> {{ commande.date_livraison_prevue|date:'d/m/Y' }}</p>
+        {% endif %}
+      </div>
+      
+      <div style="text-align:right;">
+        <span class="status-pill {% if commande.statut == 'livree' %}status-livree{% elif commande.statut == 'annulee' %}status-annulee{% elif commande.statut == 'en_livraison' %}status-en_livraison{% elif commande.statut == 'confirmee' or commande.statut == 'en_preparation' %}status-confirmee{% else %}status-default{% endif %}">
+          {{ commande.get_statut_display }}
+        </span>
+        
+        <div style="margin-top:15px;">
+          <a href="{% url 'gerer_commande' commande.id %}" class="btn btn-primary btn-sm">
+            ⚙️ Gérer la commande
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    {% if commande.notes %}
+    <hr>
+    <p><strong>Notes de l'acheteur :</strong> {{ commande.notes }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p style="text-align:center; padding:40px; color:#666;">
+  📭 Aucune commande reçue pour le moment.
+</p>
+{% endif %}
+{% endblock %}

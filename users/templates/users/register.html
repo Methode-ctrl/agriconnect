@@ -1,0 +1,22 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Inscription | AgriConnect</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+{% block content %}
+<body>
+  <h2>📝 Inscription</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">S'inscrire</button>
+  </form>
+  <p>Déjà inscrit ? <a href="{% url 'login' %}">Connexion</a></p>
+
+</body>
+  {% endblock %}
+</html>

@@ -1,0 +1,316 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+{% load social_extras %}  {# <-- CHARGEMENT DU FILTRE PERSONNALISÉ 'basename' #}
+
+{% block title %}👥 {{ groupe.nom }} | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .groupe-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+  }
+  
+  .chat-area {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+  }
+  
+  .chat-header {
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px 12px 0 0;
+  }
+  
+  .chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f7fafc;
+  }
+  
+  .message {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+  }
+  
+  .message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  
+  .message-content {
+    flex: 1;
+  }
+  
+  .message-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  
+  .message-author {
+    font-weight: bold;
+    color: #2d3748;
+  }
+  
+  .message-date {
+    font-size: 0.8em;
+    color: #718096;
+  }
+  
+  .message-text {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    color: #2d3748;
+  }
+  
+  .message.own .message-text {
+    background: #e6f7ff;
+  }
+  
+  .chat-input {
+    padding: 20px;
+    border-top: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 0 0 12px 12px;
+  }
+  
+  .chat-input-form {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .sidebar-info {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    height: fit-content;
+  }
+  
+  .membre-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #f7fafc;
+  }
+  
+  .membre-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+  
+  @media (max-width: 768px) {
+    .groupe-container {
+      grid-template-columns: 1fr;
+    }
+    .sidebar-info {
+      order: -1;
+    }
+  }
+</style>
+
+<div class="groupe-container">
+    <div class="chat-area">
+        <div class="chat-header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 style="margin: 0;">👥 {{ groupe.nom }}</h2>
+          <small style="opacity: 0.9;">{{ groupe.membres.count }} membre{% if groupe.membres.count > 1 %}s{% endif %}</small>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          {% if est_membre %}
+            {% if not est_createur %}
+              <a href="{% url 'quitter_groupe' groupe.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Quitter ce groupe ?')">
+                🚪 Quitter
+              </a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'rejoindre_groupe' groupe.id %}" class="btn btn-success btn-sm">
+              ➕ Rejoindre
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+        <div class="chat-messages" id="chatMessages">
+      {% if messages_groupe %}
+        {% for msg in messages_groupe %}
+          <div class="message {% if msg.expediteur == request.user %}own{% endif %}">
+            <div class="message-avatar">
+              {{ msg.expediteur.prenom|first|upper }}{{ msg.expediteur.nom|first|upper }}
+            </div>
+            <div class="message-content">
+              <div class="message-header">
+                <span class="message-author">
+                  {% if msg.expediteur == request.user %}
+                    Vous
+                  {% else %}
+                    {{ msg.expediteur.prenom }} {{ msg.expediteur.nom }}
+                  {% endif %}
+                </span>
+                <span class="message-date">{{ msg.date|date:"d/m/Y H:i" }}</span>
+              </div>
+              <div class="message-text">
+                {{ msg.texte|linebreaks }}
+                {% if msg.fichier %}
+                  <div style="margin-top: 10px;">
+                    <a href="{{ msg.fichier.url }}" target="_blank" style="color: #667eea;">
+                      {# Ligne 195 corrigée avec le filtre 'basename' chargé #}
+                      📎 {{ msg.fichier.name|basename }} 
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align: center; padding: 60px 20px; color: #718096;">
+          <div style="font-size: 3em; margin-bottom: 15px;">💬</div>
+          <h3>Aucun message</h3>
+          <p>Soyez le premier à envoyer un message dans ce groupe</p>
+        </div>
+      {% endif %}
+    </div>
+    
+        {% if est_membre or est_createur %}
+      <div class="chat-input">
+        <form method="post" enctype="multipart/form-data" class="chat-input-form">
+          {% csrf_token %}
+          <input 
+            type="text" 
+            name="texte" 
+            class="form-control" 
+            placeholder="Écrivez votre message..."
+            style="flex: 1;"
+            required>
+          <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+            📎
+            <input type="file" name="fichier" style="display: none;">
+          </label>
+          <button type="submit" class="btn btn-primary">
+            📨 Envoyer
+          </button>
+        </form>
+      </div>
+    {% else %}
+      <div class="chat-input" style="text-align: center; color: #718096;">
+        Vous devez être membre du groupe pour envoyer des messages
+      </div>
+    {% endif %}
+  </div>
+  
+    <div class="sidebar-info">
+        <div style="margin-bottom: 25px;">
+      <h3 style="margin-bottom: 10px;">ℹ️ À propos</h3>
+      <div style="color: #4a5568; margin-bottom: 10px;">
+        <strong>Type :</strong> {{ groupe.type }}
+      </div>
+      {% if groupe.description %}
+        <div style="color: #4a5568; margin-bottom: 10px;">
+          <strong>Description :</strong><br>
+          {{ groupe.description }}
+        </div>
+      {% endif %}
+      <div style="color: #718096; font-size: 0.85em;">
+        Créé le {{ groupe.date_creation|date:"d/m/Y" }} par {{ groupe.createur.prenom }}
+      </div>
+    </div>
+    
+        <div style="margin-bottom: 20px;">
+      <h3 style="margin-bottom: 15px;">
+        👥 Membres ({{ membres.count }})
+      </h3>
+      <div style="max-height: 300px; overflow-y: auto;">
+        {% for membre in membres %}
+          <div class="membre-item">
+            <div class="membre-avatar">
+              {{ membre.prenom|first|upper }}{{ membre.nom|first|upper }}
+            </div>
+            <div style="flex: 1;">
+              <div style="font-weight: bold; color: #2d3748;">
+                {{ membre.prenom }} {{ membre.nom }}
+                {% if membre == groupe.createur %}
+                  <span style="background: #667eea; color: white; padding: 2px 8px; border-radius: 8px; font-size: 0.75em;">Admin</span>
+                {% endif %}
+              </div>
+              <div style="font-size: 0.8em; color: #718096;">
+                {{ membre.get_role_display }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    
+        {% if est_createur %}
+      <div style="border-top: 1px solid #e2e8f0; padding-top: 20px;">
+        <h3 style="margin-bottom: 15px;">➕ Ajouter un membre</h3>
+        <form method="post" action="{% url 'ajouter_membre' groupe.id %}">
+          {% csrf_token %}
+          <select name="user_id" class="form-control" style="margin-bottom: 10px;">
+            <option value="">-- Sélectionner --</option>
+            {% for user in utilisateurs_disponibles %}
+              <option value="{{ user.id }}">{{ user.prenom }} {{ user.nom }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            ✅ Ajouter
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  // Auto-scroll vers le bas
+  const chatMessages = document.getElementById('chatMessages');
+  if (chatMessages) {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  
+  // Afficher le nom du fichier sélectionné
+  document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+    if (e.target.files.length > 0) {
+      alert('Fichier sélectionné : ' + e.target.files[0].name);
+    }
+  });
+</script>
+
+{% endblock %}

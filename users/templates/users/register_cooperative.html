@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Inscription Coopérative | AgriConnect</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="container">
+    <h2>🏢 Complétez les informations de votre Coopérative</h2>
+    <form method="post">
+      {% csrf_token %}
+
+      <label>Nom de la coopérative :</label>
+      <input type="text" name="nom" required>
+
+      <label>Description :</label>
+      <textarea name="description" placeholder="Activités principales de la coopérative..."></textarea>
+
+      <button type="submit">Enregistrer la coopérative</button>
+    </form>
+  </div>
+</body>
+</html>

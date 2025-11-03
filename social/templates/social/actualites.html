@@ -1,0 +1,307 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}📰 Actualités Agricoles | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+    /* ---------------------------------- */
+    /* STYLES GÉNÉRAUX ET STRUCTURELS */
+    /* ---------------------------------- */
+    .publications-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .create-post-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .post-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    /* ---------------------------------- */
+    /* EN-TÊTE DE PUBLICATION */
+    /* ---------------------------------- */
+    .post-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .author-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2em;
+    }
+    
+    .author-info h4 {
+        margin: 0;
+        color: #2d3748;
+    }
+    
+    .post-date {
+        font-size: 0.85em;
+        color: #718096;
+    }
+    
+    /* ---------------------------------- */
+    /* BADGES DE TYPE DE PUBLICATION */
+    /* ---------------------------------- */
+    .post-type-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85em;
+        font-weight: bold;
+        margin-left: 10px;
+    }
+    
+    .type-conseil { background: #bee3f8; color: #2c5aa0; }
+    .type-question { background: #fef3c7; color: #78350f; }
+    .type-alerte { background: #fed7d7; color: #742a2a; }
+    .type-partage { background: #c6f6d5; color: #22543d; }
+    .type-reussite { background: #fbb6ce; color: #702459; }
+    
+    /* ---------------------------------- */
+    /* CONTENU DE PUBLICATION */
+    /* ---------------------------------- */
+    .post-content {
+        margin: 15px 0;
+        line-height: 1.6;
+        color: #2d3748;
+    }
+    
+    .post-title {
+        font-size: 1.3em;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #2d3748;
+    }
+    
+    .post-image {
+        width: 100%;
+        max-height: 500px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin: 15px 0;
+    }
+    
+    /* ---------------------------------- */
+    /* ACTIONS (LIKES/COMMENTAIRES) */
+    /* ---------------------------------- */
+    .post-actions {
+        display: flex;
+        gap: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e2e8f0;
+        margin-top: 15px;
+    }
+    
+    .action-btn {
+        background: none;
+        border: none;
+        color: #718096;
+        cursor: pointer;
+        font-size: 0.95em;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: color 0.2s;
+    }
+    
+    .action-btn:hover {
+        color: #667eea;
+    }
+    
+    .action-btn.active {
+        color: #667eea;
+        font-weight: bold;
+    }
+    
+    /* ---------------------------------- */
+    /* COMMENTAIRES */
+    /* ---------------------------------- */
+    .comments-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .comment {
+        background: #f7fafc;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .comment-author {
+        font-weight: bold;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+    
+    .comment-text {
+        color: #4a5568;
+    }
+    
+    .comment-date {
+        font-size: 0.8em;
+        color: #718096;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="publications-container">
+    <h1>📰 Actualités Agricoles</h1>
+    <p style="color: #718096; margin-bottom: 25px;">
+        Partagez vos expériences, posez vos questions et aidez la communauté
+    </p>
+    
+    <div class="create-post-card">
+        <h3 style="margin-bottom: 15px;">✍️ Créer une publication</h3>
+        <form method="post" action="{% url 'publier_publication' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">Type de publication</label>
+                <select name="type_publication" class="form-control">
+                    <option value="partage">📷 Partage d'expérience</option>
+                    <option value="question">❓ Question</option>
+                    <option value="alerte">⚠️ Alerte maladie/ravageur</option>
+                    <option value="conseil">💡 Conseil</option>
+                    <option value="reussite">🎉 Réussite</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">Titre (optionnel)</label>
+                <input type="text" name="titre" class="form-control" placeholder="Ex: Ma culture de maïs est malade">
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">Contenu *</label>
+                <textarea name="contenu" class="form-control" rows="4" placeholder="Décrivez votre situation, posez votre question..." required></textarea>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">Photo</label>
+                <input type="file" name="photo" class="form-control" accept="image/*">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">Publier dans</label>
+                <select name="groupe" class="form-control">
+                    <option value="">Public (Fil d'actualité)</option> 
+                    {% for groupe in mes_groupes %}
+                        <option value="{{ groupe.id }}">Groupe : {{ groupe.nom }}</option>
+                    {% endfor %}
+                </select>
+                <small style="font-size: 0.8em; color: #718096;">Laisser sur "Public" pour publier sur le fil principal.</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                📤 Publier
+            </button>
+        </form>
+    </div>
+    
+    {% if publications %}
+        {% for pub in publications %}
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="author-avatar">
+                        {{ pub.auteur.prenom|first|upper }}{{ pub.auteur.nom|first|upper }}
+                    </div>
+                    <div class="author-info" style="flex: 1;">
+                        <h4>
+                            {{ pub.auteur.prenom }} {{ pub.auteur.nom }}
+                            <span class="post-type-badge type-{{ pub.type_publication }}">
+                                {{ pub.get_type_publication_display }}
+                            </span>
+                        </h4>
+                        <div class="post-date">
+                            {{ pub.date|date:"d/m/Y à H:i" }}
+                            {% if pub.modifiee %}<span>(modifiée)</span>{% endif %}
+                        </div>
+                    </div>
+                    {% if pub.auteur == request.user %}
+                        <a href="{% url 'supprimer_publication' pub.id %}" class="btn btn-danger btn-sm">🗑️</a>
+                    {% endif %}
+                </div>
+                
+                {% if pub.titre %}
+                    <div class="post-title">{{ pub.titre }}</div>
+                {% endif %}
+                
+                <div class="post-content">
+                    {{ pub.contenu|linebreaks }}
+                </div>
+                
+                {% if pub.photo %}
+                    <img src="{{ pub.photo.url }}" alt="Photo" class="post-image">
+                {% endif %}
+                
+                <div class="post-actions">
+                    <form method="post" action="{% url 'reagir' pub.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="type_reaction" value="like">
+                        <button type="submit" class="action-btn">
+                            👍 J'aime ({{ pub.reactions.count }})
+                        </button>
+                    </form>
+                    
+                    <button class="action-btn" onclick="document.getElementById('comments-{{ pub.id }}').style.display='block'">
+                        💬 Commenter ({{ pub.commentaires.count }})
+                    </button>
+                </div>
+                
+                <div class="comments-section" id="comments-{{ pub.id }}" style="display: none;">
+                    <h4>💬 Commentaires</h4>
+                    {% for comment in pub.commentaires.all %}
+                        <div class="comment">
+                            <div class="comment-author">{{ comment.auteur.prenom }} {{ comment.auteur.nom }}</div>
+                            <div class="comment-text">{{ comment.texte }}</div>
+                            <div class="comment-date">{{ comment.date|date:"d/m/Y à H:i" }}</div>
+                        </div>
+                    {% endfor %}
+                    
+                    <form method="post" action="{% url 'commenter' pub.id %}" style="margin-top: 15px;">
+                        {% csrf_token %}
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" name="texte" class="form-control" placeholder="Écrivez un commentaire..." required>
+                            <button type="submit" class="btn btn-success btn-sm">Envoyer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="post-card" style="text-align: center; padding: 60px 20px;">
+            <div style="font-size: 4em; margin-bottom: 20px;">📰</div>
+            <h3>Aucune publication</h3>
+            <p style="color: #718096;">Soyez le premier à partager quelque chose !</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

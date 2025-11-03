@@ -1,0 +1,297 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{% if appel.type_appel == 'video' %}📹 Appel vidéo{% else %}📞 Appel audio{% endif %} | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .call-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: #1a202c;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .call-header {
+    background: rgba(0,0,0,0.3);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .call-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .call-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5em;
+    font-weight: bold;
+  }
+  
+  .call-video-area {
+    flex: 1;
+    background: #2d3748;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  
+  .video-placeholder {
+    text-align: center;
+    color: white;
+  }
+  
+  .video-placeholder-icon {
+    font-size: 8em;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  
+  .video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+  }
+  
+  .video-panel {
+    background: #1a202c;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .video-label {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.9em;
+  }
+  
+  .call-controls {
+    background: rgba(0,0,0,0.5);
+    padding: 25px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+  
+  .control-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    font-size: 1.8em;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .control-btn:hover {
+    transform: scale(1.1);
+  }
+  
+  .btn-mute {
+    background: #4a5568;
+    color: white;
+  }
+  
+  .btn-mute.active {
+    background: #e53e3e;
+  }
+  
+  .btn-camera {
+    background: #4a5568;
+    color: white;
+  }
+  
+  .btn-camera.active {
+    background: #e53e3e;
+  }
+  
+  .btn-end {
+    background: #e53e3e;
+    color: white;
+  }
+  
+  .call-duration {
+    background: rgba(0,0,0,0.5);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: monospace;
+    font-size: 1.1em;
+  }
+</style>
+
+<div class="call-container">
+  <!-- En-tête -->
+  <div class="call-header">
+    <div class="call-info">
+      <div class="call-avatar">
+        {% if appel.appelant == request.user %}
+          {{ appel.destinataire.prenom|first|upper }}{{ appel.destinataire.nom|first|upper }}
+        {% else %}
+          {{ appel.appelant.prenom|first|upper }}{{ appel.appelant.nom|first|upper }}
+        {% endif %}
+      </div>
+      <div>
+        <h3 style="margin: 0;">
+          {% if appel.appelant == request.user %}
+            {{ appel.destinataire.prenom }} {{ appel.destinataire.nom }}
+          {% else %}
+            {{ appel.appelant.prenom }} {{ appel.appelant.nom }}
+          {% endif %}
+        </h3>
+        <small>
+          {% if appel.type_appel == 'video' %}Appel vidéo{% else %}Appel audio{% endif %}
+        </small>
+      </div>
+    </div>
+    
+    <div class="call-duration" id="callDuration">00:00</div>
+  </div>
+  
+  <!-- Zone vidéo/audio -->
+  <div class="call-video-area">
+    {% if appel.type_appel == 'video' %}
+      <div class="video-grid">
+        <div class="video-panel">
+          <div class="video-placeholder">
+            <div class="video-placeholder-icon">👤</div>
+            <h3>
+              {% if appel.appelant == request.user %}
+                {{ appel.destinataire.prenom }}
+              {% else %}
+                {{ appel.appelant.prenom }}
+              {% endif %}
+            </h3>
+          </div>
+          <div class="video-label">
+            {% if appel.appelant == request.user %}
+              {{ appel.destinataire.prenom }}
+            {% else %}
+              {{ appel.appelant.prenom }}
+            {% endif %}
+          </div>
+        </div>
+        
+        <div class="video-panel">
+          <div class="video-placeholder">
+            <div class="video-placeholder-icon">👤</div>
+            <h3>Vous</h3>
+          </div>
+          <div class="video-label">Vous</div>
+        </div>
+      </div>
+    {% else %}
+      <div class="video-placeholder">
+        <div class="video-placeholder-icon">📞</div>
+        <h2>
+          Appel audio en cours avec<br>
+          {% if appel.appelant == request.user %}
+            {{ appel.destinataire.prenom }} {{ appel.destinataire.nom }}
+          {% else %}
+            {{ appel.appelant.prenom }} {{ appel.appelant.nom }}
+          {% endif %}
+        </h2>
+      </div>
+    {% endif %}
+  </div>
+  
+  <!-- Contrôles -->
+  <div class="call-controls">
+    <button class="control-btn btn-mute" id="btnMute" title="Couper le micro">
+      🎤
+    </button>
+    
+    {% if appel.type_appel == 'video' %}
+      <button class="control-btn btn-camera" id="btnCamera" title="Couper la caméra">
+        📹
+      </button>
+    {% endif %}
+    
+    <a href="{% url 'terminer_appel' appel.id %}" class="control-btn btn-end" title="Raccrocher">
+      📞
+    </a>
+  </div>
+</div>
+
+<script>
+  // Chronomètre d'appel
+  let seconds = 0;
+  const durationElement = document.getElementById('callDuration');
+  
+  setInterval(() => {
+    seconds++;
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    durationElement.textContent = 
+      String(minutes).padStart(2, '0') + ':' + 
+      String(secs).padStart(2, '0');
+  }, 1000);
+  
+  // Contrôle micro
+  const btnMute = document.getElementById('btnMute');
+  if (btnMute) {
+    btnMute.addEventListener('click', function() {
+      this.classList.toggle('active');
+      if (this.classList.contains('active')) {
+        this.textContent = '🔇';
+        this.title = 'Activer le micro';
+      } else {
+        this.textContent = '🎤';
+        this.title = 'Couper le micro';
+      }
+    });
+  }
+  
+  // Contrôle caméra
+  const btnCamera = document.getElementById('btnCamera');
+  if (btnCamera) {
+    btnCamera.addEventListener('click', function() {
+      this.classList.toggle('active');
+      if (this.classList.contains('active')) {
+        this.textContent = '📷';
+        this.title = 'Activer la caméra';
+      } else {
+        this.textContent = '📹';
+        this.title = 'Couper la caméra';
+      }
+    });
+  }
+</script>
+
+{% endblock %}

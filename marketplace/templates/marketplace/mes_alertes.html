@@ -1,0 +1,103 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}🔔 Mes Alertes | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  .alerte-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s;
+  }
+  
+  .alerte-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  
+  .alerte-info {
+    flex: 1;
+  }
+  
+  .alerte-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+    margin-left: 10px;
+  }
+  
+  .badge-active {
+    background: #c6f6d5;
+    color: #22543d;
+  }
+  
+  .badge-inactive {
+    background: #fed7d7;
+    color: #742a2a;
+  }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+  <h1>🔔 Mes Alertes</h1>
+  <a href="{% url 'creer_alerte' %}" class="btn btn-primary">➕ Créer une alerte</a>
+</div>
+
+<div class="card">
+  {% if alertes %}
+    {% for alerte in alertes %}
+      <div class="alerte-card">
+        <div class="alerte-info">
+          <h3 style="margin: 0 0 10px 0;">
+            {{ alerte.nom_produit }}
+            <span class="alerte-badge {% if alerte.active %}badge-active{% else %}badge-inactive{% endif %}">
+              {% if alerte.active %}✅ Active{% else %}❌ Inactive{% endif %}
+            </span>
+          </h3>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; color: #4a5568;">
+            {% if alerte.prix_max %}
+              <div>💰 Prix max: <strong>{{ alerte.prix_max|intcomma }} BIF/kg</strong></div>
+            {% endif %}
+            {% if alerte.quantite_min %}
+              <div>📦 Quantité min: <strong>{{ alerte.quantite_min }} kg</strong></div>
+            {% endif %}
+            {% if alerte.localisation %}
+              <div>📍 Localisation: <strong>{{ alerte.localisation }}</strong></div>
+            {% endif %}
+            <div>📅 Créée le: {{ alerte.date_creation|date:"d/m/Y" }}</div>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+          <form method="post" action="{% url 'supprimer_alerte' alerte.id %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cette alerte ?')">
+              🗑️ Supprimer
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div style="text-align: center; padding: 60px 20px; color: #718096;">
+      <div style="font-size: 4em; margin-bottom: 20px;">🔔</div>
+      <h3>Aucune alerte configurée</h3>
+      <p>Créez une alerte pour être notifié quand un produit correspond à vos critères</p>
+      <a href="{% url 'creer_alerte' %}" class="btn btn-primary" style="margin-top: 20px;">
+        ➕ Créer ma première alerte
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

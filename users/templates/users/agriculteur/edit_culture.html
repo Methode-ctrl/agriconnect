@@ -1,0 +1,26 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Modifier une culture | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Tableau de bord</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Cultures</a>
+<a href="#">📦 Stock</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+<a href="#">🔔 Notifications</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<h1>✏️ Modifier la culture : <span style="color:#2e7d32;">{{ culture.nom }}</span></h1>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">💾 Enregistrer les modifications</button>
+    <a href="{% url 'gestion_cultures' %}" style="margin-left:10px;">⬅️ Retour</a>
+  </form>
+</div>
+{% endblock %}

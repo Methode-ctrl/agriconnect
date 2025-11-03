@@ -1,0 +1,324 @@
+<!-- templates/marketplace/mes_produits.html -->
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+<!-- ✅ UN SEUL block title -->
+{% block title %}📦 Mes Produits | AgriConnect{% endblock %}
+
+<!-- ✅ UN SEUL block menu -->
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Accueil</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Gestion des cultures</a>
+<a href="{% url 'mes_produits' %}" class="active">📦 Mes produits</a>
+<a href="{% url 'marche_public' %}">🌍 Voir le marché</a>
+<a href="{% url 'actualites_agriculteur' %}">📰 Actualités agricoles</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+<a href="#">🔔 Notifications</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+<!-- ✅ UN SEUL block content -->
+{% block content %}
+<style>
+  .produit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+  
+  .produit-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  .produit-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  }
+  
+  .produit-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4em;
+    color: white;
+  }
+  
+  .produit-body {
+    padding: 20px;
+  }
+  
+  .produit-title {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #2d3748;
+    margin-bottom: 10px;
+  }
+  
+  .produit-info {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    color: #4a5568;
+    font-size: 0.95em;
+  }
+  
+  .produit-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+  }
+  
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 0.9em;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+  }
+  
+  .btn-primary {
+    background: #4CAF50;
+    color: white;
+  }
+  
+  .btn-primary:hover {
+    background: #45a049;
+  }
+  
+  .btn-secondary {
+    background: #3182ce;
+    color: white;
+  }
+  
+  .btn-secondary:hover {
+    background: #2c5aa0;
+  }
+  
+  .btn-danger {
+    background: #e53e3e;
+    color: white;
+  }
+  
+  .btn-danger:hover {
+    background: #c53030;
+  }
+  
+  .form-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+  }
+  
+  .form-group {
+    margin-bottom: 15px;
+  }
+  
+  .form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #2d3748;
+  }
+  
+  .form-control {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    font-size: 1em;
+  }
+  
+  .alert {
+    padding: 12px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+  }
+  
+  .alert-success {
+    background: #c6f6d5;
+    color: #22543d;
+    border-left: 4px solid #38a169;
+  }
+  
+  .alert-error {
+    background: #fed7d7;
+    color: #742a2a;
+    border-left: 4px solid #e53e3e;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #718096;
+  }
+  
+  .empty-state-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+  }
+  
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+  }
+  
+  .badge-success {
+    background: #c6f6d5;
+    color: #22543d;
+  }
+</style>
+
+<h1 style="margin-bottom: 30px;">📦 Gestion de mes produits</h1>
+
+<!-- Messages Django -->
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<!-- Formulaire d'ajout -->
+<div class="form-card">
+  <h3 style="margin-bottom: 20px;">➕ Ajouter un nouveau produit</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+      <div class="form-group">
+        <label for="{{ form.nom.id_for_label }}">🌾 Nom du produit *</label>
+        {{ form.nom }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.variete.id_for_label }}">🧬 Variété</label>
+        {{ form.variete }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.quantite.id_for_label }}">📦 Quantité (kilogrammes) *</label>
+        {{ form.quantite }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.prix.id_for_label }}">💰 Prix par kg (BIF) *</label>
+        {{ form.prix }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.date_dispo.id_for_label }}">📅 Date de disponibilité *</label>
+        {{ form.date_dispo }}
+      </div>
+      
+      <div class="form-group">
+        <label for="{{ form.localisation.id_for_label }}">📍 Localisation *</label>
+        {{ form.localisation }}
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label for="{{ form.photo_produit.id_for_label }}">📷 Photo du produit</label>
+      {{ form.photo_produit }}
+    </div>
+    
+    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1.1em; margin-top: 10px;">
+      ✅ Enregistrer le produit
+    </button>
+  </form>
+</div>
+
+<hr style="margin: 40px 0; border: none; border-top: 2px solid #e2e8f0;">
+
+<!-- Liste des produits -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <h3>📋 Mes produits enregistrés ({{ produits.count }})</h3>
+</div>
+
+{% if produits %}
+  <div class="produit-grid">
+    {% for p in produits %}
+      <div class="produit-card">
+        <div class="produit-image">
+          {% if p.photo_produit %}
+            <img src="{{ p.photo_produit.url }}" alt="{{ p.nom }}" style="width: 100%; height: 100%; object-fit: cover;">
+          {% else %}
+            🌾
+          {% endif %}
+        </div>
+        
+        <div class="produit-body">
+          <div class="produit-title">
+            {{ p.nom }}
+            {% if p.variete %}
+              <span class="badge badge-success">{{ p.variete }}</span>
+            {% endif %}
+          </div>
+          
+          <div class="produit-info">
+            <span>📦 Quantité:</span>
+            <strong>{{ p.quantite }} kg</strong>
+          </div>
+          
+          <div class="produit-info">
+            <span>💰 Prix:</span>
+            <strong>{{ p.prix }} BIF/kg</strong>
+          </div>
+          
+          <div class="produit-info">
+            <span>📍 Lieu:</span>
+            <strong>{{ p.localisation }}</strong>
+          </div>
+          
+          <div class="produit-info">
+            <span>📅 Disponible:</span>
+            <strong>{{ p.date_dispo|date:"d/m/Y" }}</strong>
+          </div>
+          
+          <div class="produit-actions">
+            <a href="{% url 'publier_produit' p.id %}" class="btn-sm btn-primary" title="Publier sur le marché">
+              🛒 Publier
+            </a>
+            <a href="{% url 'modifier_produit' p.id %}" class="btn-sm btn-secondary" title="Modifier">
+              ✏️ Modifier
+            </a>
+            <form action="{% url 'supprimer_produit' p.id %}" method="post" style="display: inline;" 
+                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')">
+              {% csrf_token %}
+              <button type="submit" class="btn-sm btn-danger" title="Supprimer">
+                🗑️ Supprimer
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📦</div>
+    <h3>Aucun produit enregistré</h3>
+    <p>Commencez par ajouter votre premier produit ci-dessus</p>
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    background: linear-gradient(135deg, #4caf50, #2e7d32);
+    font-family: 'Poppins', sans-serif;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .container {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 40px;
+    border-radius: 20px;
+    max-width: 700px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  h1 { font-size: 2.5em; margin-bottom: 10px; }
+  p { font-size: 1.1em; margin-bottom: 20px; }
+  .buttons { margin-top: 20px; }
+  .buttons a {
+    text-decoration: none;
+    color: white;
+    background: #2e7d32;
+    padding: 10px 25px;
+    border-radius: 10px;
+    margin: 5px;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  .buttons a:hover { background: #66bb6a; }
+</style>
+
+<div class="container">
+  <h1>🌾 Bienvenue sur <strong>AgriConnect Burundi</strong></h1>
+  <p>
+    Une plateforme numérique dédiée à l’agriculture moderne burundaise.<br>
+    Connectez-vous pour :
+  </p>
+  <ul style="text-align:left; display:inline-block; font-size:1em;">
+    <li>👩🏾‍🌾 Gérer vos cultures et récoltes</li>
+    <li>💬 Échanger avec d’autres agriculteurs</li>
+    <li>📦 Vendre vos produits directement aux acheteurs</li>
+    <li>🌦️ Recevoir des alertes météo et conseils personnalisés</li>
+  </ul>
+
+  <div class="buttons">
+    <a href="{% url 'login' %}">Se connecter</a>
+    <a href="{% url 'register' %}">Créer un compte</a>
+  </div>
+</div>
+{% endblock %}

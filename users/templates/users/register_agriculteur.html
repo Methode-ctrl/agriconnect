@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Inscription Agriculteur | AgriConnect</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="container">
+    <h2>🌾 Complétez vos informations d’Agriculteur</h2>
+    <form method="post">
+      {% csrf_token %}
+      <label>Superficie totale (hectares) :</label>
+      <input type="number" name="superficie" step="0.01" required>
+
+      <label>Production annuelle estimée (tonnes) :</label>
+      <input type="number" name="production_annuelle" step="0.01" required>
+
+      <button type="submit">Valider mon profil</button>
+    </form>
+  </div>
+</body>
+</html>

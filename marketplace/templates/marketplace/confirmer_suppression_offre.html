@@ -1,0 +1,141 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}🗑️ Supprimer l'offre | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Accueil</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Gestion des cultures</a>
+<a href="{% url 'mes_produits' %}">📦 Mes produits</a>
+<a href="{% url 'marche_public' %}">🌍 Voir le marché</a>
+<a href="{% url 'actualites_agriculteur' %}">📰 Actualités agricoles</a>
+<a href="{% url 'liste_conversations' %}">💬 Messagerie</a>
+<a href="#">🔔 Notifications</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<style>
+  .confirmation-card {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 550px;
+    margin: 50px auto;
+    text-align: center;
+  }
+  
+  .warning-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+  }
+  
+  .offre-details {
+    background: #fff5f5;
+    border-left: 4px solid #e53e3e;
+    padding: 20px;
+    margin: 25px 0;
+    text-align: left;
+    border-radius: 8px;
+  }
+  
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    color: #4a5568;
+  }
+  
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+  }
+  
+  .btn {
+    flex: 1;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+    text-align: center;
+  }
+  
+  .btn-danger {
+    background: #e53e3e;
+    color: white;
+  }
+  
+  .btn-danger:hover {
+    background: #c53030;
+  }
+  
+  .btn-secondary {
+    background: #718096;
+    color: white;
+  }
+  
+  .btn-secondary:hover {
+    background: #4a5568;
+  }
+</style>
+
+<div class="confirmation-card">
+  <div class="warning-icon">⚠️</div>
+  
+  <h2 style="color: #742a2a; margin-bottom: 15px;">
+    Confirmer la suppression
+  </h2>
+  
+  <p style="color: #4a5568; font-size: 1.1em;">
+    Êtes-vous sûr de vouloir supprimer cette offre ?<br>
+    <strong>Cette action est irréversible.</strong>
+  </p>
+  
+  <div class="offre-details">
+    <h3 style="margin-top: 0; color: #2d3748;">
+      📦 {{ offre.produit.nom }}
+      {% if offre.produit.variete %}({{ offre.produit.variete }}){% endif %}
+    </h3>
+    
+    <div class="detail-row">
+      <span>Quantité proposée :</span>
+      <strong>{{ offre.quantite }} kg</strong>
+    </div>
+    
+    <div class="detail-row">
+      <span>Prix :</span>
+      <strong>{{ offre.prix }} BIF/kg</strong>
+    </div>
+    
+    <div class="detail-row">
+      <span>Total :</span>
+      <strong>{{ offre.quantite|floatformat:0 |add:0 }} kg × {{ offre.prix }} = 
+        {% widthratio offre.quantite 1 offre.prix %} BIF</strong>
+    </div>
+    
+    <div class="detail-row">
+      <span>Publiée le :</span>
+      <strong>{{ offre.date_publication|date:"d/m/Y" }}</strong>
+    </div>
+  </div>
+  
+  <form method="post" style="display: inline;">
+    {% csrf_token %}
+    <div class="btn-group">
+      <button type="submit" class="btn btn-danger">
+        🗑️ Oui, supprimer
+      </button>
+      <a href="{% url 'marche_public' %}" class="btn btn-secondary">
+        ← Annuler
+      </a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

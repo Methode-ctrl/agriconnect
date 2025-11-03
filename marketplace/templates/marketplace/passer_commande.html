@@ -1,0 +1,191 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Passer une commande | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+  /* Messages styles (avoid template inside style attributes) */
+  .msg { padding:10px; border-radius:5px; margin-bottom:10px; }
+  .msg-error { background:#ffdddd; }
+  .msg-success { background:#d4edda; }
+</style>
+<h1>🛒 Passer une commande</h1>
+
+<!-- Messages -->
+{% if messages %}
+<div style="margin-bottom: 20px;">
+  {% for message in messages %}
+  <div class="msg {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Détails du produit -->
+<div class="card" style="margin-bottom:20px; padding:20px;">
+  <h3>📦 Détails du produit</h3>
+  
+  {% if offre.produit.photo_produit %}
+  <div style="text-align:center; margin-bottom:15px;">
+    <img src="{{ offre.produit.photo_produit.url }}" 
+         alt="{{ offre.produit.nom }}" 
+         style="max-width:300px; border-radius:10px;">
+  </div>
+  {% endif %}
+  
+  <table style="width:100%; border-collapse:collapse;">
+    <tr>
+      <td style="padding:8px; font-weight:bold;">Produit :</td>
+      <td style="padding:8px;">{{ offre.produit.nom }}</td>
+    </tr>
+    <tr style="background:#f9f9f9;">
+      <td style="padding:8px; font-weight:bold;">Variété :</td>
+      <td style="padding:8px;">{{ offre.produit.variete|default:"—" }}</td>
+    </tr>
+    <tr>
+      <td style="padding:8px; font-weight:bold;">Prix unitaire :</td>
+      <td style="padding:8px; color:#2e7d32; font-weight:bold;">{{ offre.prix }} BIF / kg</td>
+    </tr>
+    <tr style="background:#f9f9f9;">
+      <td style="padding:8px; font-weight:bold;">Quantité disponible :</td>
+      <td style="padding:8px; color:#ff5722; font-weight:bold;">{{ offre.quantite }} kg</td>
+    </tr>
+    <tr>
+      <td style="padding:8px; font-weight:bold;">Vendeur :</td>
+      <td style="padding:8px;">{{ offre.vendeur.prenom }} {{ offre.vendeur.nom }}</td>
+    </tr>
+    <tr style="background:#f9f9f9;">
+      <td style="padding:8px; font-weight:bold;">Contact :</td>
+      <td style="padding:8px;">{{ offre.vendeur.telephone }}</td>
+    </tr>
+    <tr>
+      <td style="padding:8px; font-weight:bold;">Localisation :</td>
+      <td style="padding:8px;">📍 {{ offre.produit.localisation }}</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Formulaire de commande -->
+<div class="card" style="padding:20px;">
+  <h3>📋 Formulaire de commande</h3>
+  <form method="post" id="commandeForm">
+    {% csrf_token %}
+    
+    <div style="margin-bottom:15px;">
+      <label style="display:block; font-weight:bold; margin-bottom:5px;">
+        Quantité souhaitée (kg) <span style="color:red;">*</span>
+      </label>
+      <input type="number" 
+             name="quantite" 
+             id="quantiteInput"
+             step="0.01" 
+             min="0.01" 
+             max="{{ offre.quantite }}"
+             placeholder="Entrez la quantité en kg"
+             required
+             style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+      <small style="color:#666;">Maximum disponible : {{ offre.quantite }} kg</small>
+    </div>
+    
+    <div style="margin-bottom:15px;">
+      <label style="display:block; font-weight:bold; margin-bottom:5px;">
+        Adresse de livraison <span style="color:red;">*</span>
+      </label>
+      <textarea name="adresse_livraison" 
+                rows="3" 
+                required
+                placeholder="Entrez votre adresse complète de livraison"
+                style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;"></textarea>
+    </div>
+    
+    <div style="margin-bottom:15px;">
+      <label style="display:block; font-weight:bold; margin-bottom:5px;">
+        Date de livraison souhaitée
+      </label>
+      <input type="date" 
+             name="date_livraison_prevue"
+             min="{{ today|date:'Y-m-d' }}"
+             style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+    </div>
+    
+    <div style="margin-bottom:15px;">
+      <label style="display:block; font-weight:bold; margin-bottom:5px;">
+        Notes supplémentaires
+      </label>
+      <textarea name="notes" 
+                rows="2" 
+                placeholder="Instructions particulières (optionnel)"
+                style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;"></textarea>
+    </div>
+    
+    <!-- Prix total calculé automatiquement -->
+    <div style="background:#f0f4f0; padding:20px; border-radius:10px; margin:20px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:1.2em; font-weight:bold;">Prix total :</span>
+        <span id="prixTotal" style="font-size:1.5em; color:#2e7d32; font-weight:bold;">0 BIF</span>
+      </div>
+    </div>
+    
+    <div style="display:flex; gap:10px;">
+      <button type="submit" style="flex:1; background:#2e7d32; color:white; padding:15px; border:none; border-radius:5px; font-size:1.1em; font-weight:bold; cursor:pointer;">
+        ✅ Confirmer la commande
+      </button>
+      <a href="{% url 'marche_public' %}" style="flex:1; background:#666; color:white; padding:15px; border:none; border-radius:5px; font-size:1.1em; font-weight:bold; text-align:center; text-decoration:none; display:block;">
+        ❌ Annuler
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Hidden data element to pass server values into JS safely -->
+<div id="offre-data" data-prix="{{ offre.prix }}" data-quantite="{{ offre.quantite }}" style="display:none"></div>
+
+<!-- Script pour calcul automatique du prix total -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const quantiteInput = document.getElementById('quantiteInput');
+  const offreData = document.getElementById('offre-data').dataset;
+  const prixUnitaire = parseFloat(offreData.prix) || 0;
+  const quantiteMax = parseFloat(offreData.quantite) || 0;
+  
+  function calculerTotal() {
+    const quantite = parseFloat(quantiteInput.value) || 0;
+    
+    // Vérifier que la quantité ne dépasse pas le stock
+    if (quantite > quantiteMax) {
+      quantiteInput.value = quantiteMax;
+      alert(`⚠️ Quantité maximale disponible : ${quantiteMax} kg`);
+    }
+    
+    const total = (quantite * prixUnitaire).toFixed(2);
+    const totalFormate = parseFloat(total).toLocaleString('fr-FR');
+    document.getElementById('prixTotal').textContent = totalFormate + ' BIF';
+  }
+  
+  quantiteInput.addEventListener('input', calculerTotal);
+  calculerTotal(); // Calcul initial
+});
+</script>
+
+<style>
+.card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+input[type="number"]:focus,
+input[type="date"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.1);
+}
+
+button:hover {
+  opacity: 0.9;
+}
+</style>
+{% endblock %}

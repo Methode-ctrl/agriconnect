@@ -1,0 +1,68 @@
+{% extends "users/dashboard_base.html" %}
+
+{% block title %}Profil de {{ vendeur.prenom }} | AgriConnect{% endblock %}
+
+{% block content %}
+<style>
+.profil-card {
+  background: white;
+  border-radius: 10px;
+  padding: 25px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  max-width: 600px;
+  margin: 40px auto;
+  text-align: center;
+}
+.profil-card img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #eee;
+  margin-bottom: 10px;
+}
+.profil-card h3 {
+  margin-top: 10px;
+  color: #2b6cb0;
+}
+.profil-card p {
+  color: #444;
+  margin: 6px 0;
+}
+.btn {
+  background: #2b6cb0;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 10px;
+}
+.btn:hover {
+  background: #1a4e85;
+}
+</style>
+
+<div class="profil-card">
+  <h1>👨‍🌾 Profil Public</h1>
+
+  {% if vendeur.photo_profil %}
+    <img src="{{ vendeur.photo_profil.url }}" alt="photo">
+  {% else %}
+    <div style="width:150px; height:150px; border-radius:50%; background:#ddd; display:flex; align-items:center; justify-content:center; font-size:60px; margin:0 auto;">
+      👤
+    </div>
+  {% endif %}
+
+  <h3>{{ vendeur.prenom }} {{ vendeur.nom }}</h3>
+  <p><strong>Email :</strong> {{ vendeur.email }}</p>
+  <p><strong>Téléphone :</strong> {{ vendeur.telephone|default:"Non renseigné" }}</p>
+  <p><strong>Localisation :</strong> {{ vendeur.localisation|default:"Non précisée" }}</p>
+
+  {% if request.user == vendeur %}
+    <a href="{% url 'modifier_profil' %}" class="btn">✏️ Modifier mon profil</a>
+  {% else %}
+    <a href="{% url 'chat_prive' vendeur.id %}" class="btn">💬 Contacter</a>
+  {% endif %}
+</div>
+{% endblock %}

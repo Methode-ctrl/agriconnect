@@ -1,0 +1,182 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}💬 Messagerie | AgriConnect{% endblock %}
+
+{% block menu %}
+<a href="{% url 'dashboard_agriculteur' %}">🏠 Accueil</a>
+<a href="{% url 'gestion_cultures' %}">🌱 Gestion des cultures</a>
+<a href="{% url 'mes_produits' %}">📦 Mes produits</a>
+<a href="{% url 'marche_public' %}">🌍 Voir le marché</a>
+<a href="{% url 'actualites_agriculteur' %}">📰 Actualités agricoles</a>
+<a href="{% url 'liste_conversations' %}" class="active">💬 Messagerie</a>
+<a href="#">🔔 Notifications</a>
+<a href="{% url 'logout' %}">🚪 Déconnexion</a>
+{% endblock %}
+
+{% block content %}
+<style>
+  .conversation-list {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .conversation-item {
+    padding: 20px;      
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .conversation-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  
+  .avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.8em;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  
+  .conversation-content {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .conversation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  
+  .user-name {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: #2d3748;
+  }
+  
+  .conversation-time {
+    font-size: 0.85em;
+    color: #718096;
+  }
+  
+  .last-message {
+    color: #4a5568;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  .badge-unread {
+    background: #e53e3e;
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9em;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #718096;
+  }
+  
+  .empty-state-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+  }
+  
+  .header-stats {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>
+
+<div class="conversation-list">
+  <h1 style="margin-bottom: 30px;">💬 Messagerie</h1>
+  
+  <!-- Statistiques -->
+  <div class="header-stats">
+    <div>
+      <h3 style="margin: 0;">Conversations</h3>
+      <p style="margin: 5px 0 0 0; color: #718096;">
+        {{ conversations|length }} conversation{% if conversations|length > 1 %}s{% endif %}
+      </p>
+    </div>
+    {% if total_non_lus > 0 %}
+      <div style="text-align: right;">
+        <div class="badge-unread" style="width: auto; padding: 5px 15px; border-radius: 20px;">
+          {{ total_non_lus }} non lu{% if total_non_lus > 1 %}s{% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+  
+  <!-- Liste des conversations -->
+
+    {% for conv_info in conversations %}
+    <a href="{% url 'chat_prive' conv_info.autre_participant.id %}" class="conversation-item">
+        <div class="avatar">
+            {{ conv_info.autre_participant.prenom|first|upper }}{{ conv_info.autre_participant.nom|first|upper }}
+        </div>
+        
+        <div class="conversation-content">
+            <div class="conversation-header">
+                <span class="user-name">
+                    {{ conv_info.autre_participant.prenom }} {{ conv_info.autre_participant.nom }}
+                </span>
+                <span class="conversation-time">
+                    {% if conv_info.dernier_message %}
+                        {{ conv_info.dernier_message.date|date:"d/m/Y H:i" }}
+                    {% endif %}
+                </span>
+            </div>
+            
+            <div class="last-message">
+                {% if conv_info.dernier_message %}
+                    {% if conv_info.dernier_message.expediteur == request.user %}
+                        <strong>Vous :</strong>
+                    {% endif %}
+                    {{ conv_info.dernier_message.texte|truncatewords:10 }}
+                {% else %}
+                    Aucun message
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if conv_info.non_lus > 0 %}
+            <div class="badge-unread">
+                {{ conv_info.non_lus }}
+            </div>
+        {% endif %}
+    </a>
+{% endfor %}
+{% endblock %}

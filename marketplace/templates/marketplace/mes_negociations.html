@@ -1,0 +1,20 @@
+{% extends "users/dashboard_base.html" %}
+{% block title %}Mes Négociations | AgriConnect{% endblock %}
+{% block content %}
+<h1>💬 Mes Négociations</h1>
+{% if negociations %}
+  <ul>
+    {% for nego in negociations %}
+      <li>
+        Offre : {{ nego.offre.produit.nom }}<br>
+        Statut : {{ nego.statut }}<br>
+        Prix proposé : {{ nego.prix_propose }} BIF/kg<br>
+        Quantité : {{ nego.quantite_souhaitee }} kg<br>
+        Date : {{ nego.date_proposition|date:'d/m/Y H:i' }}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>Aucune négociation en cours.</p>
+{% endif %}
+{% endblock %}

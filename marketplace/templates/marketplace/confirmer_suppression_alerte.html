@@ -1,0 +1,11 @@
+{% extends "users/dashboard_base.html" %}
+{% block content %}
+<h2>🗑 Supprimer l'alerte</h2>
+<p>Voulez-vous vraiment supprimer l’alerte <strong>{{ alerte.nom_produit }}</strong> ?</p>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+  <a href="{% url 'mes_alertes' %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

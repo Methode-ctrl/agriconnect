@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Inscription Acheteur | AgriConnect</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="container">
+    <h2>🛒 Complétez vos informations d’Acheteur</h2>
+    <form method="post">
+      {% csrf_token %}
+
+      <label>Type d’activité :</label>
+      <input type="text" name="type_activite" required placeholder="Ex: grossiste, exportateur, transformateur">
+
+      <label>Produits recherchés :</label>
+      <input type="text" name="produits_recherches" required placeholder="Ex: maïs, café, haricot">
+
+      <label>Budget disponible (en FBu) :</label>
+      <input type="number" name="budget" step="0.01" required>
+
+      <button type="submit">Valider mon profil</button>
+    </form>
+  </div>
+</body>
+</html>

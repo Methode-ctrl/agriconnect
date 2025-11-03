@@ -1,0 +1,27 @@
+{% extends "users/dashboard_base.html" %}
+{% block content %}
+<h2>Résultats de recherche</h2>
+
+<form method="get" action="{% url 'recherche_avancee' %}">
+  <input type="text" name="q" placeholder="Nom du produit..." value="{{ query }}">
+  <input type="text" name="localisation" placeholder="Localisation..." value="{{ localisation }}">
+  <input type="number" name="prix_max" placeholder="Prix max..." value="{{ prix_max }}">
+  <button type="submit">Rechercher</button>
+</form>
+
+<hr>
+
+{% if offres %}
+  <ul>
+    {% for offre in offres %}
+      <li>
+        <strong>{{ offre.produit.nom }}</strong> - 
+        {{ offre.prix }} BIF/kg - 
+        {{ offre.produit.localisation }}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>Aucun résultat trouvé.</p>
+{% endif %}
+{% endblock %}
